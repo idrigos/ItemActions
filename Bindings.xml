@@ -1,0 +1,5 @@
+<Bindings>
+	<Binding name="ITEMACTIONS_OPEN" header="ITEMACTIONS" category="ADDONS">
+		ItemActions_OpenHovered()
+	</Binding>
+</Bindings>

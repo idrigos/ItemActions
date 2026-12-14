@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: ItemActions
+## Notes: A small list of actions above a bag item: Disenchant, Comprehend Scroll, Pick Lock, Prospecting, Milling.
+## Author: Cal
+## Version: 0.1.0
+
+ItemActions.lua
