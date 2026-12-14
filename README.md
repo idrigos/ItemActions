@@ -89,6 +89,7 @@ Built-in actions that appear when another addon is installed:
 - **[Pawn](https://www.curseforge.com/wow/addons/pawn)**: *Compare in Pawn* for items Pawn can score, opening Pawn's compare tab against what you have equipped.
 - **[RCLootCouncil](https://www.curseforge.com/wow/addons/rclootcouncil)**: *Add to loot council*, only for the master looter; the same as `/rc add <item>`.
 - **[Gargul](https://www.curseforge.com/wow/addons/gargul)**: *Roll off with Gargul* and *Award with Gargul* while you're in a group; the same windows Gargul's own item hotkeys open.
+- **[AllTheThings](https://www.curseforge.com/wow/addons/all-the-things)**: *Show in AllTheThings*, opening ATT's window for the item: the same as `/att <item link>`.
 
 These only call the other addon's public functions and never include its code.
 
@@ -139,6 +140,7 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] Pawn: *Compare in Pawn* opens the compare tab for gear (works), and isn't offered for non-gear such as Stringy Wolf Meat (fixed, retest)
 - [ ] RCLootCouncil: *Add to loot council* only as master looter, and adds the item to the session frame
 - [ ] Gargul: *Roll off* and *Award* open Gargul's windows while grouped
+- [ ] AllTheThings: *Show in AllTheThings* opens ATT's window for the item
 - [ ] With EllesmereUI's Quick Actions icon on, its own Alt-click cast catches Alt + right-click on disenchantable and lockable items; the keybind still works
 
 ## Licence

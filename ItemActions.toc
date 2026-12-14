@@ -6,7 +6,7 @@
 ## X-Website: https://github.com/idrigos/ItemActions
 ## X-License: MIT
 ## SavedVariables: ItemActionsDB
-## OptionalDeps: Masque, Scrap, Auctionator, Pawn, RCLootCouncil, Gargul
+## OptionalDeps: Masque, Scrap, Auctionator, Pawn, RCLootCouncil, Gargul, AllTheThings
 
 Log.lua
 Settings.lua
@@ -19,6 +19,7 @@ Integrations\Auctionator.lua
 Integrations\Pawn.lua
 Integrations\RCLootCouncil.lua
 Integrations\Gargul.lua
+Integrations\AllTheThings.lua
 Masque.lua
 OrderPanel.lua
 AboutPanel.lua
