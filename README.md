@@ -136,3 +136,7 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] RCLootCouncil: *Add to loot council* only as master looter, and adds the item to the session frame
 - [ ] Gargul: *Roll off* and *Award* open Gargul's windows while grouped
 - [ ] With EllesmereUI's Quick Actions icon on, its own Alt-click cast catches Alt + right-click on disenchantable and lockable items; the keybind still works
+
+## Licence
+
+MIT; see [LICENSE](LICENSE). The link icons are third-party; see [THIRD_PARTY.md](THIRD_PARTY.md).

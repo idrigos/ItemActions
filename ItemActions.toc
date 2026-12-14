@@ -4,6 +4,7 @@
 ## Author: Cal
 ## Version: 0.1.0
 ## X-Website: https://github.com/idrigos/ItemActions
+## X-License: MIT
 ## SavedVariables: ItemActionsDB
 ## OptionalDeps: Masque, Scrap, Auctionator, Pawn, RCLootCouncil, Gargul
 
