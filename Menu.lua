@@ -8,14 +8,22 @@ local SECURE_ATTRIBUTES = { "type", "spell", "target-bag", "target-slot", "macro
 local menu = CreateFrame("Frame", "ItemActionsMenu", UIParent)
 menu:SetSize(1, 1)
 menu:SetFrameStrata("DIALOG")
+menu:EnableMouse(true)
 menu:Hide()
-tinsert(UISpecialFrames, menu:GetName())
 
 local shown = { bag = nil, slot = nil, itemID = nil }
 
 function ns.CloseMenu()
 	if menu:IsShown() and not InCombatLockdown() then menu:Hide() end
 end
+
+local escapeCloser = CreateFrame("Button", "ItemActionsMenuEscape", menu)
+escapeCloser:SetScript("OnClick", ns.CloseMenu)
+
+menu:SetScript("OnShow", function(self)
+	SetOverrideBindingClick(self, true, "ESCAPE", escapeCloser:GetName())
+end)
+menu:SetScript("OnHide", ClearOverrideBindings)
 
 local function ShowNameTooltip(entry)
 	if not ns.db.iconsOnly or not entry.labelText then return end
@@ -128,7 +136,16 @@ local function FillEntry(entry, action, item)
 	entry.icon:SetTexture(icon)
 end
 
+local function SizeMenuTo(count)
+	if ns.db.iconsOnly then
+		menu:SetSize(count * ICON.size + (count - 1) * ICON.gap, ICON.size)
+	else
+		menu:SetSize(ROW.width, count * ROW.height + (count - 1) * ROW.gap)
+	end
+end
+
 local function ShowEntries(actions, item)
+	SizeMenuTo(#actions)
 	for index, action in ipairs(actions) do
 		local entry = EntryAt(index)
 		PlaceEntry(entry, index, #actions)
@@ -183,17 +200,10 @@ function ns.OpenMenu(bag, slot, owner)
 	menu:Show()
 end
 
-local function IsMouseOverEntry()
-	for _, entry in ipairs(entries) do
-		if entry:IsShown() and entry:IsMouseOver() then return true end
-	end
-	return false
-end
-
 local CLOSE_WHEN = {
 	PLAYER_REGEN_DISABLED = function() return true end,
 	BAG_UPDATE_DELAYED = function() return ns.SlotItemID(shown.bag, shown.slot) ~= shown.itemID end,
-	GLOBAL_MOUSE_DOWN = function() return not IsMouseOverEntry() end,
+	GLOBAL_MOUSE_DOWN = function() return not menu:IsMouseOver() end,
 }
 
 local closer = CreateFrame("Frame")

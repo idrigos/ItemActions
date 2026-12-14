@@ -17,7 +17,7 @@ Spell actions only show when your character knows the spell.
 - Bind a key under *Key Bindings → AddOns → ItemActions*, hover an item and press it, or
 - Alt + right-click the item.
 
-Escape, clicking elsewhere, or entering combat closes the menu. It can't open in combat.
+Escape closes just the menu, leaving your bags open. Clicking elsewhere or entering combat also closes it. It can't open in combat.
 
 ## Settings
 
