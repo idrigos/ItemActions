@@ -26,6 +26,7 @@ end)
 menu:SetScript("OnHide", ClearOverrideBindings)
 
 local function ShowNameTooltip(entry)
+	entry.slot:LockHighlight()
 	if not ns.db.iconsOnly or not entry.labelText then return end
 	GameTooltip:SetOwner(entry, "ANCHOR_TOP")
 	GameTooltip:SetText(entry.labelText)
@@ -33,6 +34,7 @@ local function ShowNameTooltip(entry)
 end
 
 local function HideOwnTooltip(entry)
+	entry.slot:UnlockHighlight()
 	if GameTooltip:GetOwner() == entry then GameTooltip:Hide() end
 end
 
@@ -40,6 +42,23 @@ local function OnFiringPress(entry, _, down)
 	if (down == true) ~= GetCVarBool("ActionButtonUseKeyDown") then return end
 	if entry.action.kind == "run" then xpcall(entry.action.run, geterrorhandler(), entry.item) end
 	ns.CloseMenu()
+end
+
+local function CreateIconSlot(entry)
+	local slot = CreateFrame("Button", nil, entry)
+	slot:EnableMouse(false)
+
+	slot.icon = slot:CreateTexture(nil, "ARTWORK")
+	slot.icon:SetAllPoints()
+	slot.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+
+	local highlight = slot:CreateTexture(nil, "HIGHLIGHT")
+	highlight:SetAllPoints()
+	highlight:SetColorTexture(1, 0.82, 0, 0.25)
+	slot:SetHighlightTexture(highlight)
+
+	ns.SkinIconSlot(slot)
+	return slot
 end
 
 local function CreateEntry(index)
@@ -54,11 +73,10 @@ local function CreateEntry(index)
 	highlight:SetAllPoints()
 	highlight:SetColorTexture(1, 0.82, 0, 0.25)
 
-	entry.icon = entry:CreateTexture(nil, "ARTWORK")
-	entry.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+	entry.slot = CreateIconSlot(entry)
 
 	entry.label = entry:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-	entry.label:SetPoint("LEFT", entry.icon, "RIGHT", 6, 0)
+	entry.label:SetPoint("LEFT", entry.slot, "RIGHT", 6, 0)
 	entry.label:SetPoint("RIGHT", -6, 0)
 	entry.label:SetJustifyH("LEFT")
 
@@ -79,27 +97,28 @@ local function PlaceInIconRow(entry, index, count)
 	local rowWidth = count * ICON.size + (count - 1) * ICON.gap
 	entry:SetSize(ICON.size, ICON.size)
 	entry:SetPoint("BOTTOMLEFT", menu, "BOTTOM", -rowWidth / 2 + (index - 1) * (ICON.size + ICON.gap), 0)
-	entry.icon:SetPoint("TOPLEFT", 1, -1)
-	entry.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+	entry.slot:SetSize(ICON.size - 2, ICON.size - 2)
+	entry.slot:SetPoint("CENTER")
 	entry.label:Hide()
 end
 
 local function PlaceInList(entry, index)
 	entry:SetSize(ROW.width, ROW.height)
 	entry:SetPoint("BOTTOM", menu, "BOTTOM", 0, (index - 1) * (ROW.height + ROW.gap))
-	entry.icon:SetSize(ROW.height - 4, ROW.height - 4)
-	entry.icon:SetPoint("LEFT", 2, 0)
+	entry.slot:SetSize(ROW.height - 4, ROW.height - 4)
+	entry.slot:SetPoint("LEFT", 2, 0)
 	entry.label:Show()
 end
 
 local function PlaceEntry(entry, index, count)
 	entry:ClearAllPoints()
-	entry.icon:ClearAllPoints()
+	entry.slot:ClearAllPoints()
 	if ns.db.iconsOnly then
 		PlaceInIconRow(entry, index, count)
 	else
 		PlaceInList(entry, index)
 	end
+	ns.ReskinIconSlot(entry.slot)
 end
 
 local function LabelAndIcon(action)
@@ -133,7 +152,7 @@ local function FillEntry(entry, action, item)
 	local label, icon = LabelAndIcon(action)
 	entry.action, entry.item, entry.labelText = action, item, label
 	entry.label:SetText(label)
-	entry.icon:SetTexture(icon)
+	entry.slot.icon:SetTexture(icon)
 end
 
 local function SizeMenuTo(count)

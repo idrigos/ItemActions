@@ -25,6 +25,8 @@ Escape closes just the menu, leaving your bags open. Clicking elsewhere or enter
 
 - **Icons only**: show just the action icons in a horizontal row above the item; hover an icon for its name.
 
+With [Masque](https://github.com/SFX-WoW/Masque) installed, the action icons follow your Masque skin; pick it under Masque's *ItemActions* group (`/msq`). ItemActions only talks to Masque through LibStub and never bundles it.
+
 `/itemactions debug` toggles debug output: each open attempt prints where it stopped.
 
 ## Adding your own actions
@@ -78,6 +80,7 @@ An error inside your `matches`, `macro` or `run` goes to the game's error handle
 | `Item.lua` | reading a bag slot into an item value |
 | `Registry.lua` | the public `ItemActions` API: registering and judging actions |
 | `Builtins.lua` | the built-in spell actions, registered through the API |
+| `Masque.lua` | optional Masque skinning of the action icons |
 | `Menu.lua` | the menu frame: entries, layout, opening and closing |
 | `Hover.lua` | knowing which bag slot is hovered; the keybind and Alt + right-click |
 | `Commands.lua` | `/itemactions` |
@@ -93,4 +96,5 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] Keybind works while hovering in EllesmereUI and Bagnon
 - [ ] Item rules match, especially scroll names
 - [ ] `ActionButtonUseKeyDown` on/off: no double casts, menu closes after the cast
+- [ ] Masque skins the icons in both layouts, and a skin change applies on the next open
 - [ ] With EllesmereUI's Quick Actions icon on, its own Alt-click cast catches Alt + right-click on disenchantable and lockable items; the keybind still works
