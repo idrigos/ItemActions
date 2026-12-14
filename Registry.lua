@@ -51,6 +51,9 @@ local function Validate(action)
 	if action.icon ~= nil and not IsOneOf(action.icon, "number", "string", "function") then
 		Refuse(("action %q: icon must be a texture path, a file ID or a function(item)."):format(action.id))
 	end
+	if action.emptySlots ~= nil and type(action.emptySlots) ~= "boolean" then
+		Refuse(("action %q: emptySlots must be true or false."):format(action.id))
+	end
 	if type(action.rank) ~= "number" then
 		Refuse(("action %q needs a numeric rank; lower ranks come first."):format(action.id))
 	end
@@ -69,6 +72,7 @@ local function Copy(action, kind)
 		label = action.label,
 		icon = action.icon,
 		rank = action.rank,
+		emptySlots = action.emptySlots == true,
 		sequence = registrations,
 		matches = action.matches,
 		spell = action.spell,
@@ -114,7 +118,8 @@ function ns.JudgeActions(item, knowsSpell)
 	local verdicts = {}
 	for index, action in ipairs(actions) do
 		local known = action.kind ~= "spell" or knowsSpell(action.spell)
-		verdicts[index] = { action = action, known = known, fits = known and Matches(action, item) }
+		local applies = known and (action.emptySlots or not item.isEmpty)
+		verdicts[index] = { action = action, known = known, fits = applies and Matches(action, item) }
 	end
 	return verdicts
 end

@@ -28,15 +28,30 @@ function ns.SlotItemID(bag, slot)
 	return info and info.itemID
 end
 
+local function EmptySlot(bag, slot)
+	return {
+		bag = bag,
+		slot = slot,
+		isEmpty = true,
+		count = 0,
+		sellPrice = 0,
+		isLockbox = false,
+		isProspectable = false,
+		isMillable = false,
+		startsQuest = false,
+	}
+end
+
 function ns.ReadItem(bag, slot)
 	local info = C_Container.GetContainerItemInfo(bag, slot)
-	if not info then return nil end
+	if not info then return EmptySlot(bag, slot) end
 	local name, _, quality, _, _, _, _, _, _, _, sellPrice, classID, subclassID, bindType =
 		C_Item.GetItemInfo(info.hyperlink or info.itemID)
 	local tooltip = TooltipLines(bag, slot)
 	return {
 		bag = bag,
 		slot = slot,
+		isEmpty = false,
 		itemID = info.itemID,
 		link = info.hyperlink,
 		count = info.stackCount or 1,

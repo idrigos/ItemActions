@@ -216,7 +216,7 @@ function ns.OpenMenu(bag, slot, owner)
 	if not bag or not slot then return end
 
 	local item = ns.ReadItem(bag, slot)
-	local actions = item and FittingActions(item) or {}
+	local actions = FittingActions(item)
 	if #actions == 0 then
 		ns.Warn("no actions you know fit this item.")
 		return
