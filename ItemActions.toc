@@ -4,13 +4,14 @@
 ## Author: Cal
 ## Version: 0.1.0
 ## SavedVariables: ItemActionsDB
-## OptionalDeps: Masque
+## OptionalDeps: Masque, Scrap
 
 Log.lua
 Settings.lua
 Item.lua
 Registry.lua
 Builtins.lua
+Integrations\Scrap.lua
 Masque.lua
 Menu.lua
 Hover.lua

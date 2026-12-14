@@ -121,10 +121,19 @@ local function PlaceEntry(entry, index, count)
 	ns.ReskinIconSlot(entry.slot)
 end
 
-local function LabelAndIcon(action)
-	if action.kind ~= "spell" then return action.label, action.icon or UNKNOWN_ICON end
+local function ResolveFor(item, value, fallback)
+	if type(value) ~= "function" then return value end
+	local ok, result = xpcall(value, geterrorhandler(), item)
+	if ok then return result end
+	return fallback
+end
+
+local function LabelAndIcon(action, item)
+	local label = ResolveFor(item, action.label, action.id)
+	local icon = ResolveFor(item, action.icon, UNKNOWN_ICON)
+	if action.kind ~= "spell" then return label or action.id, icon or UNKNOWN_ICON end
 	local spell = C_Spell.GetSpellInfo(action.spell)
-	return action.label or spell.name, action.icon or spell.iconID
+	return label or spell.name, icon or spell.iconID
 end
 
 local function MacroText(action, item)
@@ -149,7 +158,7 @@ end
 
 local function FillEntry(entry, action, item)
 	ArmSecureAction(entry, action, item)
-	local label, icon = LabelAndIcon(action)
+	local label, icon = LabelAndIcon(action, item)
 	entry.action, entry.item, entry.labelText = action, item, label
 	entry.label:SetText(label)
 	entry.slot.icon:SetTexture(icon)

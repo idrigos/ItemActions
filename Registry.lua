@@ -8,7 +8,15 @@ local byId = {}
 local registrations = 0
 
 local function Refuse(message)
-	error("ItemActions.RegisterAction: " .. message, 3)
+	error("ItemActions.RegisterAction: " .. message, 0)
+end
+
+local function IsOneOf(value, ...)
+	local actual = type(value)
+	for index = 1, select("#", ...) do
+		if actual == select(index, ...) then return true end
+	end
+	return false
 end
 
 local function KindOf(action)
@@ -35,8 +43,14 @@ local function Validate(action)
 	if kind ~= "spell" and type(action[kind]) ~= "function" then
 		Refuse(("action %q: %s must be a function(item)."):format(action.id, kind))
 	end
-	if kind ~= "spell" and type(action.label) ~= "string" then
+	if kind ~= "spell" and action.label == nil then
 		Refuse(("action %q needs a label; only spell actions take the spell's name."):format(action.id))
+	end
+	if action.label ~= nil and not IsOneOf(action.label, "string", "function") then
+		Refuse(("action %q: label must be a string or a function(item)."):format(action.id))
+	end
+	if action.icon ~= nil and not IsOneOf(action.icon, "number", "string", "function") then
+		Refuse(("action %q: icon must be a texture path, a file ID or a function(item)."):format(action.id))
 	end
 	if action.order ~= nil and type(action.order) ~= "number" then
 		Refuse(("action %q: order must be a number."):format(action.id))
@@ -69,7 +83,9 @@ ItemActions = {
 }
 
 function ItemActions.RegisterAction(action)
-	local kind = Validate(action)
+	local valid, kindOrRefusal = pcall(Validate, action)
+	if not valid then error(kindOrRefusal, 2) end
+	local kind = kindOrRefusal
 	registrations = registrations + 1
 	local registered = Copy(action, kind)
 	actions[#actions + 1] = registered

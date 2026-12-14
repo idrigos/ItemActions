@@ -56,15 +56,23 @@ An action is a table with:
 | `spell` | one of these three | Spell ID to cast on the item. Shown only if the character knows it. |
 | `macro` | one of these three | `function(item) → macrotext`, run as a secure macro. |
 | `run` | one of these three | `function(item)`, plain Lua run on click. Can't cast spells or use items. |
-| `label` | unless `spell` | Text in the menu and the icon tooltip. Spell actions default to the spell's name. |
-| `icon` | no | Texture path or file ID. Spell actions default to the spell's icon. |
+| `label` | unless `spell` | Text in the menu and the icon tooltip, or `function(item) → text` to vary it per item. Spell actions default to the spell's name. |
+| `icon` | no | Texture path or file ID, or `function(item) → texture`. Spell actions default to the spell's icon. |
 | `order` | no | Number; lower comes first, next to the item. Built-ins use 10–50, the default is 100. |
 
 `item` is a read-only table: `bag`, `slot`, `itemID`, `link`, `count`, `name`, `quality`, `classID`, `subclassID`, `isLockbox`, `isProspectable`, `isMillable`.
 
 `ItemActions.UnregisterAction(id)` removes an action and returns whether it was registered. `ItemActions.API_VERSION` is `1`.
 
-An error inside your `matches`, `macro` or `run` goes to the game's error handler and doesn't stop the other actions.
+An error inside your `matches`, `macro`, `run`, `label` or `icon` function goes to the game's error handler and doesn't stop the other actions; a failed `label` shows the action's id instead.
+
+## Integrations
+
+Built-in actions that appear when another addon is installed:
+
+- **[Scrap](https://www.curseforge.com/wow/addons/scrap)**: *Mark as junk* / *Unmark junk*, which toggles Scrap's junk mark for that item (every copy of it, as Scrap's own keybind does). Scrap then sells it at the vendor.
+
+These only call the other addon's public functions and never include its code.
 
 ## How it works
 
@@ -80,6 +88,7 @@ An error inside your `matches`, `macro` or `run` goes to the game's error handle
 | `Item.lua` | reading a bag slot into an item value |
 | `Registry.lua` | the public `ItemActions` API: registering and judging actions |
 | `Builtins.lua` | the built-in spell actions, registered through the API |
+| `Integrations/Scrap.lua` | the Scrap junk toggle, only when Scrap is installed |
 | `Masque.lua` | optional Masque skinning of the action icons |
 | `Menu.lua` | the menu frame: entries, layout, opening and closing |
 | `Hover.lua` | knowing which bag slot is hovered; the keybind and Alt + right-click |
@@ -97,4 +106,5 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] Item rules match, especially scroll names
 - [ ] `ActionButtonUseKeyDown` on/off: no double casts, menu closes after the cast
 - [ ] Masque skins the icons in both layouts, and a skin change applies on the next open
+- [ ] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged
 - [ ] With EllesmereUI's Quick Actions icon on, its own Alt-click cast catches Alt + right-click on disenchantable and lockable items; the keybind still works
