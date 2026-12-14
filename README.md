@@ -35,7 +35,7 @@ Rules for which action fits which item are the `RULES` table in `ItemActions.lua
 
 ## Install
 
-Copy this folder (just `ItemActions.toc`, `ItemActions.lua`, `Bindings.xml`) to `World of Warcraft\<Forever client folder>\Interface\AddOns\ItemActions\`, then restart the game.
+Copy this folder (just `ItemActions.toc`, `ItemActions.lua`, `Bindings.xml`) to `World of Warcraft\<Forever client folder>\Interface\AddOns\ItemActions\`, then `/reload` (or log in).
 
 ## Status / to verify in game
 
