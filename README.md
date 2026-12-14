@@ -109,15 +109,17 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 ## Status / to verify in game
 
 - [x] Clicking an entry casts the spell on the item
-- [ ] Alt + right-click opens without also using the item (Blizzard bags, EllesmereUI, Bagnon)
-- [ ] Keybind works while hovering in EllesmereUI and Bagnon
-- [ ] Item rules match, especially scroll names
+- [x] Item rules match, including Forever scroll names
+- [x] Bagnon: keybind and Alt + right-click open the menu
+- [ ] Alt + right-click doesn't also use or equip the item (Blizzard bags, Bagnon)
 - [ ] `ActionButtonUseKeyDown` on/off: no double casts, menu closes after the cast
-- [ ] Masque skins the icons in both layouts, and a skin change applies on the next open
+- [ ] Pressing the key, or Alt + right-clicking the same item, while the menu is open closes it; Alt + right-click on another item switches to it
+- [ ] Icons and rows follow rank order: lowest rank leftmost in the icon row, next to the item in the list
+- [x] Masque skins the icons in both layouts, and a skin change applies on the next open
 - [x] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged
-- [ ] With Scrap: no *Mark as junk* on quest items or items with no sell price; *Unmark junk* on an item marked with Scrap's own keybind, even a worthless one; `Enum.ItemBind.Quest` is not nil on Forever
-- [ ] Auctionator: search works at the auction house; the shopping-list toggle adds and removes the item
-- [ ] Pawn: *Compare in Pawn* opens the compare tab for gear, and isn't offered for non-gear
+- [x] With Scrap: no *Mark as junk* on quest items or items with no sell price; *Unmark junk* on an item marked with Scrap's own keybind
+- [x] Auctionator: search works at the auction house; the shopping-list toggle adds and removes the item
+- [ ] Pawn: *Compare in Pawn* opens the compare tab for gear (works), and isn't offered for non-gear such as Stringy Wolf Meat (fixed, retest)
 - [ ] RCLootCouncil: *Add to loot council* only as master looter, and adds the item to the session frame
 - [ ] Gargul: *Roll off* and *Award* open Gargul's windows while grouped
 - [ ] With EllesmereUI's Quick Actions icon on, its own Alt-click cast catches Alt + right-click on disenchantable and lockable items; the keybind still works
