@@ -1,0 +1,175 @@
+local _, ns = ...
+
+local ROW = { width = 150, height = 22, gap = 1 }
+local ICON = { size = 32, gap = 2 }
+local MAX_ENTRIES = 6
+
+local menu = CreateFrame("Frame", "ItemActionsMenu", UIParent)
+menu:SetSize(1, 1)
+menu:SetFrameStrata("DIALOG")
+menu:Hide()
+tinsert(UISpecialFrames, menu:GetName())
+
+local shown = { bag = nil, slot = nil, itemID = nil }
+
+function ns.CloseMenu()
+	if menu:IsShown() and not InCombatLockdown() then menu:Hide() end
+end
+
+local function ShowNameTooltip(entry)
+	if not ns.db.iconsOnly or not entry.spellName then return end
+	GameTooltip:SetOwner(entry, "ANCHOR_TOP")
+	GameTooltip:SetText(entry.spellName)
+	GameTooltip:Show()
+end
+
+local function HideOwnTooltip(entry)
+	if GameTooltip:GetOwner() == entry then GameTooltip:Hide() end
+end
+
+local function CloseAfterFiringPress(_, _, down)
+	if (down == true) == GetCVarBool("ActionButtonUseKeyDown") then ns.CloseMenu() end
+end
+
+local function CreateEntry(index)
+	local entry = CreateFrame("Button", "ItemActionsEntry" .. index, menu, "SecureActionButtonTemplate")
+	entry:RegisterForClicks("AnyUp", "AnyDown")
+
+	local background = entry:CreateTexture(nil, "BACKGROUND")
+	background:SetAllPoints()
+	background:SetColorTexture(0, 0, 0, 0.85)
+
+	local highlight = entry:CreateTexture(nil, "HIGHLIGHT")
+	highlight:SetAllPoints()
+	highlight:SetColorTexture(1, 0.82, 0, 0.25)
+
+	entry.icon = entry:CreateTexture(nil, "ARTWORK")
+	entry.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+
+	entry.label = entry:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+	entry.label:SetPoint("LEFT", entry.icon, "RIGHT", 6, 0)
+	entry.label:SetPoint("RIGHT", -6, 0)
+	entry.label:SetJustifyH("LEFT")
+
+	entry:SetScript("OnEnter", ShowNameTooltip)
+	entry:SetScript("OnLeave", HideOwnTooltip)
+	entry:SetScript("PostClick", CloseAfterFiringPress)
+	return entry
+end
+
+local entries = {}
+for index = 1, MAX_ENTRIES do
+	entries[index] = CreateEntry(index)
+end
+
+local function PlaceInIconRow(entry, index, count)
+	local rowWidth = count * ICON.size + (count - 1) * ICON.gap
+	entry:SetSize(ICON.size, ICON.size)
+	entry:SetPoint("BOTTOMLEFT", menu, "BOTTOM", -rowWidth / 2 + (index - 1) * (ICON.size + ICON.gap), 0)
+	entry.icon:SetPoint("TOPLEFT", 1, -1)
+	entry.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+	entry.label:Hide()
+end
+
+local function PlaceInList(entry, index)
+	entry:SetSize(ROW.width, ROW.height)
+	entry:SetPoint("BOTTOM", menu, "BOTTOM", 0, (index - 1) * (ROW.height + ROW.gap))
+	entry.icon:SetSize(ROW.height - 4, ROW.height - 4)
+	entry.icon:SetPoint("LEFT", 2, 0)
+	entry.label:Show()
+end
+
+local function PlaceEntry(entry, index, count)
+	entry:ClearAllPoints()
+	entry.icon:ClearAllPoints()
+	if ns.db.iconsOnly then
+		PlaceInIconRow(entry, index, count)
+	else
+		PlaceInList(entry, index)
+	end
+end
+
+local function FillEntry(entry, spell, bag, slot)
+	entry:SetAttribute("type", "macro")
+	entry:SetAttribute("macrotext", ("/cast %s\n/use %d %d"):format(spell.name, bag, slot))
+	entry.spellName = spell.name
+	entry.label:SetText(spell.name)
+	entry.icon:SetTexture(spell.iconID)
+end
+
+local function ShowEntries(spellIDs, bag, slot)
+	local count = math.min(#spellIDs, MAX_ENTRIES)
+	for index, entry in ipairs(entries) do
+		if index <= count then
+			PlaceEntry(entry, index, count)
+			FillEntry(entry, C_Spell.GetSpellInfo(spellIDs[index]), bag, slot)
+			entry:Show()
+		else
+			entry:Hide()
+		end
+	end
+end
+
+local function AnchorAbove(owner)
+	menu:ClearAllPoints()
+	if owner and owner.GetCenter and owner:GetCenter() then
+		menu:SetPoint("BOTTOM", owner, "TOP", 0, 4)
+	else
+		local x, y = GetCursorPosition()
+		local scale = UIParent:GetEffectiveScale()
+		menu:SetPoint("BOTTOM", UIParent, "BOTTOMLEFT", x / scale, y / scale + 12)
+	end
+end
+
+local function KnownFittingSpells(item)
+	ns.Debug("item:", item.itemID, item.name, "quality", item.quality, "class", item.classID, item.subclassID,
+		"count", item.count)
+	local spellIDs = {}
+	for _, verdict in ipairs(ns.JudgeRules(item, IsPlayerSpell)) do
+		ns.Debug("  spell", verdict.spellID, "known:", verdict.known, "fits:", verdict.fits)
+		if verdict.known and verdict.fits then spellIDs[#spellIDs + 1] = verdict.spellID end
+	end
+	return spellIDs
+end
+
+function ns.OpenMenu(bag, slot, owner)
+	if InCombatLockdown() then
+		ns.Warn("can't open in combat.")
+		return
+	end
+	ns.Debug("open bag", bag, "slot", slot, "owner", ns.FrameName(owner))
+	if not bag or not slot then return end
+
+	local item = ns.ReadItem(bag, slot)
+	local spellIDs = item and KnownFittingSpells(item) or {}
+	if #spellIDs == 0 then
+		ns.Warn("no actions you know fit this item.")
+		return
+	end
+
+	AnchorAbove(owner)
+	ShowEntries(spellIDs, bag, slot)
+	shown.bag, shown.slot, shown.itemID = bag, slot, item.itemID
+	menu:Show()
+end
+
+local function IsMouseOverEntry()
+	for _, entry in ipairs(entries) do
+		if entry:IsShown() and entry:IsMouseOver() then return true end
+	end
+	return false
+end
+
+local CLOSE_WHEN = {
+	PLAYER_REGEN_DISABLED = function() return true end,
+	BAG_UPDATE_DELAYED = function() return ns.SlotItemID(shown.bag, shown.slot) ~= shown.itemID end,
+	GLOBAL_MOUSE_DOWN = function() return not IsMouseOverEntry() end,
+}
+
+local closer = CreateFrame("Frame")
+for event in pairs(CLOSE_WHEN) do
+	closer:RegisterEvent(event)
+end
+closer:SetScript("OnEvent", function(_, event)
+	if menu:IsShown() and CLOSE_WHEN[event]() then ns.CloseMenu() end
+end)

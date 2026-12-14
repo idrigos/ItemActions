@@ -5,4 +5,10 @@
 ## Version: 0.1.0
 ## SavedVariables: ItemActionsDB
 
-ItemActions.lua
+Log.lua
+Settings.lua
+Item.lua
+Rules.lua
+Menu.lua
+Hover.lua
+Commands.lua
