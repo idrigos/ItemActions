@@ -71,6 +71,10 @@ An error inside your `matches`, `macro`, `run`, `label` or `icon` function goes 
 Built-in actions that appear when another addon is installed:
 
 - **[Scrap](https://www.curseforge.com/wow/addons/scrap)**: *Mark as junk* / *Unmark junk*, which toggles Scrap's junk mark for that item (every copy of it, as Scrap's own keybind does). Scrap then sells it at the vendor. *Mark as junk* is offered only for items with a sell price that aren't quest items (by Scrap's own quest test), because Scrap deletes marked worthless items by default; *Unmark junk* is always offered for an item that's already marked.
+- **[Auctionator](https://www.curseforge.com/wow/addons/auctionator)**: *Search auction house* (exact name, only while the auction house is open) and *Add to / Remove from shopping list*, which keeps an Auctionator shopping list called *ItemActions*. Uses Auctionator's documented `Auctionator.API.v1`.
+- **[Pawn](https://www.curseforge.com/wow/addons/pawn)**: *Compare in Pawn* for items Pawn can score, opening Pawn's compare tab against what you have equipped.
+- **[RCLootCouncil](https://www.curseforge.com/wow/addons/rclootcouncil)**: *Add to loot council*, only for the master looter; the same as `/rc add <item>`.
+- **[Gargul](https://www.curseforge.com/wow/addons/gargul)**: *Roll off with Gargul* and *Award with Gargul* while you're in a group; the same windows Gargul's own item hotkeys open.
 
 These only call the other addon's public functions and never include its code.
 
@@ -88,7 +92,7 @@ These only call the other addon's public functions and never include its code.
 | `Item.lua` | reading a bag slot into an item value |
 | `Registry.lua` | the public `ItemActions` API: registering and judging actions |
 | `Builtins.lua` | the built-in spell actions, registered through the API |
-| `Integrations/Scrap.lua` | the Scrap junk toggle, only when Scrap is installed |
+| `Integrations/*.lua` | one file per supported addon; each does nothing unless that addon is installed |
 | `Masque.lua` | optional Masque skinning of the action icons |
 | `Menu.lua` | the menu frame: entries, layout, opening and closing |
 | `Hover.lua` | knowing which bag slot is hovered; the keybind and Alt + right-click |
@@ -108,4 +112,8 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] Masque skins the icons in both layouts, and a skin change applies on the next open
 - [x] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged
 - [ ] With Scrap: no *Mark as junk* on quest items or items with no sell price; *Unmark junk* on an item marked with Scrap's own keybind, even a worthless one; `Enum.ItemBind.Quest` is not nil on Forever
+- [ ] Auctionator: search works at the auction house; the shopping-list toggle adds and removes the item
+- [ ] Pawn: *Compare in Pawn* opens the compare tab for gear, and isn't offered for non-gear
+- [ ] RCLootCouncil: *Add to loot council* only as master looter, and adds the item to the session frame
+- [ ] Gargul: *Roll off* and *Award* open Gargul's windows while grouped
 - [ ] With EllesmereUI's Quick Actions icon on, its own Alt-click cast catches Alt + right-click on disenchantable and lockable items; the keybind still works

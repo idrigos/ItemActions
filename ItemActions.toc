@@ -4,7 +4,7 @@
 ## Author: Cal
 ## Version: 0.1.0
 ## SavedVariables: ItemActionsDB
-## OptionalDeps: Masque, Scrap
+## OptionalDeps: Masque, Scrap, Auctionator, Pawn, RCLootCouncil, Gargul
 
 Log.lua
 Settings.lua
@@ -12,6 +12,10 @@ Item.lua
 Registry.lua
 Builtins.lua
 Integrations\Scrap.lua
+Integrations\Auctionator.lua
+Integrations\Pawn.lua
+Integrations\RCLootCouncil.lua
+Integrations\Gargul.lua
 Masque.lua
 Menu.lua
 Hover.lua
