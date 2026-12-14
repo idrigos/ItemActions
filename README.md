@@ -106,5 +106,6 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] Item rules match, especially scroll names
 - [ ] `ActionButtonUseKeyDown` on/off: no double casts, menu closes after the cast
 - [ ] Masque skins the icons in both layouts, and a skin change applies on the next open
-- [ ] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged
+- [x] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged
+- [ ] With Scrap: no *Mark as junk* on quest items or items with no sell price; *Unmark junk* on an item marked with Scrap's own keybind, even a worthless one; `Enum.ItemBind.Quest` is not nil on Forever
 - [ ] With EllesmereUI's Quick Actions icon on, its own Alt-click cast catches Alt + right-click on disenchantable and lockable items; the keybind still works
