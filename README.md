@@ -33,7 +33,7 @@ Escape closes just the menu, leaving your bags open. Clicking elsewhere or enter
 
 With [Masque](https://github.com/SFX-WoW/Masque) installed, the action icons follow your Masque skin; pick it under Masque's *ItemActions* group (`/msq`). ItemActions only talks to Masque through LibStub and never bundles it.
 
-*Options → AddOns → ItemActions → About* shows the version and links to the project (GitHub now; CurseForge and Wago once it's published there), each in a box you can click and copy with Ctrl+C.
+*Options → AddOns → ItemActions → About* shows the version and links to the project (GitHub and Wago now; CurseForge once it's published there), each in a box you can click and copy with Ctrl+C.
 
 `/itemactions debug` toggles debug output: each open attempt prints where it stopped.
 
