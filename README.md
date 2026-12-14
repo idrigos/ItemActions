@@ -17,6 +17,14 @@ Only actions your character knows are shown.
 
 Escape, clicking elsewhere, or entering combat closes the list. It can't open in combat.
 
+## Settings
+
+*Options → AddOns → ItemActions*:
+
+- **Icons only**: show just the action icons in a horizontal row above the item; hover an icon for its name.
+
+`/itemactions debug` toggles debug output: each open attempt prints where it stopped.
+
 ## How it works
 
 - **Finding the item:** hooks `GameTooltip:SetBagItem(bag, slot)`, which Blizzard's bags and most bag addons call on hover, so it doesn't depend on any one bag addon. Falls back to probing the frame under the mouse (`GetBagID`/`GetID` and similar).

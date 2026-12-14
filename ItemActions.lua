@@ -18,8 +18,13 @@ local ADDON = ...
 local ROW_WIDTH  = 150
 local ROW_HEIGHT = 22
 local MAX_BTNS   = 6
+local ICON_SIZE  = 32 -- icons-only mode
+local ICON_GAP   = 2
 local OPEN_ON_ALT_RIGHTCLICK = true
 
+-- Saved per account in ItemActionsDB (see the .toc); filled in on ADDON_LOADED.
+local DEFAULTS = { iconsOnly = false }
+local db = CopyTable(DEFAULTS)
 
 BINDING_HEADER_ITEMACTIONS = "ItemActions"
 _G["BINDING_NAME_ITEMACTIONS_OPEN"] = "Show actions for hovered bag item"
@@ -33,6 +38,53 @@ local function FrameName(f)
 	return f and (f.GetName and f:GetName() or tostring(f)) or "nil"
 end
 
+-------------------------------------------------------------------------------
+-- Settings (Options > AddOns > ItemActions)
+-------------------------------------------------------------------------------
+local onSettingChanged -- set once the action list exists: closes it so the new layout applies
+
+local function RegisterSettings()
+	local category = Settings.RegisterVerticalLayoutCategory("ItemActions")
+	local variable, label = "ItemActions_IconsOnly", "Icons only"
+	local tooltip = "Show only the action icons, in a row above the item, instead of a list with names."
+	local function Get() return db.iconsOnly end
+	local function Set(value)
+		db.iconsOnly = value
+		if onSettingChanged then onSettingChanged() end
+	end
+
+	local setting
+	if Settings.RegisterProxySetting then
+		setting = Settings.RegisterProxySetting(category, variable, Settings.VarType.Boolean, label,
+			DEFAULTS.iconsOnly, Get, Set)
+	else -- older Settings API: the setting holds its own value
+		setting = Settings.RegisterAddOnSetting(category, label, variable, Settings.VarType.Boolean,
+			DEFAULTS.iconsOnly)
+		setting:SetValue(Get())
+		Settings.SetOnValueChangedCallback(variable, function(_, _, value) Set(value) end)
+	end
+	;(Settings.CreateCheckbox or Settings.CreateCheckBox)(category, setting, tooltip)
+	Settings.RegisterAddOnCategory(category)
+end
+
+local loader = CreateFrame("Frame")
+loader:RegisterEvent("ADDON_LOADED")
+loader:SetScript("OnEvent", function(self, _, name)
+	if name ~= ADDON then return end
+	self:UnregisterEvent("ADDON_LOADED")
+	ItemActionsDB = ItemActionsDB or {}
+	for k, v in pairs(DEFAULTS) do
+		if ItemActionsDB[k] == nil then ItemActionsDB[k] = v end
+	end
+	db = ItemActionsDB
+
+	if not (Settings and Settings.RegisterVerticalLayoutCategory) then
+		print("|cffffd200ItemActions|r: this client has no Settings panel API; options unavailable.")
+		return
+	end
+	local ok, err = pcall(RegisterSettings)
+	if not ok then print("|cffffd200ItemActions|r: couldn't add the settings panel:", err) end
+end)
 
 -------------------------------------------------------------------------------
 -- Item helpers
@@ -151,7 +203,6 @@ local useKeyDown = GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")
 local buttons = {}
 for i = 1, MAX_BTNS do
 	local b = CreateFrame("Button", "ItemActionsButton" .. i, panel, "SecureActionButtonTemplate")
-	b:SetSize(ROW_WIDTH, ROW_HEIGHT)
 	b:RegisterForClicks("AnyUp", "AnyDown")
 
 	local bg = b:CreateTexture(nil, "BACKGROUND")
@@ -163,14 +214,23 @@ for i = 1, MAX_BTNS do
 	hl:SetColorTexture(1, 0.82, 0, 0.25)
 
 	b.icon = b:CreateTexture(nil, "ARTWORK")
-	b.icon:SetSize(ROW_HEIGHT - 4, ROW_HEIGHT - 4)
-	b.icon:SetPoint("LEFT", 2, 0)
 	b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 
 	b.text = b:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	b.text:SetPoint("LEFT", b.icon, "RIGHT", 6, 0)
 	b.text:SetPoint("RIGHT", -6, 0)
 	b.text:SetJustifyH("LEFT")
+
+	-- In icons-only mode the name is gone, so show it on hover.
+	b:SetScript("OnEnter", function(self)
+		if not db.iconsOnly or not self.spell then return end
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:SetText(self.spell)
+		GameTooltip:Show()
+	end)
+	b:SetScript("OnLeave", function(self)
+		if GameTooltip:GetOwner() == self then GameTooltip:Hide() end
+	end)
 
 	b:SetScript("PostClick", function(_, _, down)
 		-- Close only on the press that actually fired the action.
@@ -180,6 +240,33 @@ for i = 1, MAX_BTNS do
 	end)
 
 	buttons[i] = b
+end
+
+-- Size and place the i-th of n shown buttons for the current mode, relative to the panel,
+-- which sits just above the item.
+local function LayoutButton(btn, i, n)
+	btn:ClearAllPoints()
+	btn.icon:ClearAllPoints()
+	if db.iconsOnly then
+		-- A horizontal row of icons, centred over the item.
+		local rowWidth = n * ICON_SIZE + (n - 1) * ICON_GAP
+		btn:SetSize(ICON_SIZE, ICON_SIZE)
+		btn:SetPoint("BOTTOMLEFT", panel, "BOTTOM", -rowWidth / 2 + (i - 1) * (ICON_SIZE + ICON_GAP), 0)
+		btn.icon:SetPoint("TOPLEFT", 1, -1)
+		btn.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+		btn.text:Hide()
+	else
+		-- A vertical list; the first action sits closest to the item and it grows upward.
+		btn:SetSize(ROW_WIDTH, ROW_HEIGHT)
+		btn:SetPoint("BOTTOM", panel, "BOTTOM", 0, (i - 1) * (ROW_HEIGHT + 1))
+		btn.icon:SetSize(ROW_HEIGHT - 4, ROW_HEIGHT - 4)
+		btn.icon:SetPoint("LEFT", 2, 0)
+		btn.text:Show()
+	end
+end
+
+onSettingChanged = function()
+	if panel:IsShown() and not InCombatLockdown() then panel:Hide() end
 end
 
 local current = { bag = nil, slot = nil, itemID = nil }
@@ -206,15 +293,14 @@ function ItemActions_Open(bag, slot, owner)
 		panel:SetPoint("BOTTOM", UIParent, "BOTTOMLEFT", x / sc, y / sc + 12)
 	end
 
-	-- First action sits closest to the item; the list grows upward.
 	local n = math.min(#actions, MAX_BTNS)
 	for i, btn in ipairs(buttons) do
 		if i <= n then
 			local spell = actions[i]
-			btn:ClearAllPoints()
-			btn:SetPoint("BOTTOM", panel, "BOTTOM", 0, (i - 1) * (ROW_HEIGHT + 1))
+			LayoutButton(btn, i, n)
 			btn:SetAttribute("type", "macro")
 			btn:SetAttribute("macrotext", "/cast " .. spell .. "\n/use " .. bag .. " " .. slot)
+			btn.spell = spell
 			btn.text:SetText(spell)
 			btn.icon:SetTexture((select(2, SpellInfo(spell))))
 			btn:Show()
