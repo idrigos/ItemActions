@@ -6,22 +6,22 @@ BINDING_NAME_ITEMACTIONS_OPEN = "Show actions for hovered bag item"
 local hovered = { bag = nil, slot = nil, owner = nil }
 local hookedOwners = {}
 
-local function IsPlainAltRightClick(button)
+function ns.IsPlainAltRightClick(button)
 	return button == "RightButton" and IsAltKeyDown() and not IsShiftKeyDown() and not IsControlKeyDown()
 end
 
-local function OpenOnAltRightClick(owner, button)
+local function ToggleOnAltRightClick(owner, button)
 	ns.Debug("click", button, "alt", IsAltKeyDown(), "on", ns.FrameName(owner),
 		"hovered owner matches:", hovered.owner == owner)
-	if IsPlainAltRightClick(button) and hovered.owner == owner then
-		ns.OpenMenu(hovered.bag, hovered.slot, owner)
+	if ns.IsPlainAltRightClick(button) and hovered.owner == owner then
+		ns.ToggleMenu(hovered.bag, hovered.slot, owner)
 	end
 end
 
 local function HookClicks(owner)
 	if not owner or hookedOwners[owner] or InCombatLockdown() then return end
 	if owner.IsObjectType and owner:IsObjectType("Button") then
-		owner:HookScript("OnClick", OpenOnAltRightClick)
+		owner:HookScript("OnClick", ToggleOnAltRightClick)
 		hookedOwners[owner] = true
 		ns.Debug("hooked clicks on", ns.FrameName(owner))
 	end
@@ -57,10 +57,10 @@ function ItemActions_OpenHovered()
 	ns.Debug("key: last hovered bag", hovered.bag, "slot", hovered.slot, "owner", ns.FrameName(hovered.owner),
 		"tooltip still on it:", IsTooltipStillOnHovered())
 	if IsTooltipStillOnHovered() then
-		ns.OpenMenu(hovered.bag, hovered.slot, hovered.owner)
+		ns.ToggleMenu(hovered.bag, hovered.slot, hovered.owner)
 		return
 	end
 	local bag, slot, frame = BagSlotUnderMouse()
 	ns.Debug("key: under mouse bag", bag, "slot", slot, "frame", ns.FrameName(frame))
-	if bag then ns.OpenMenu(bag, slot, frame) end
+	ns.ToggleMenu(bag, slot, frame)
 end

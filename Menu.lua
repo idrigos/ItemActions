@@ -11,7 +11,7 @@ menu:SetFrameStrata("DIALOG")
 menu:EnableMouse(true)
 menu:Hide()
 
-local shown = { bag = nil, slot = nil, itemID = nil }
+local shown = { bag = nil, slot = nil, itemID = nil, owner = nil }
 
 function ns.CloseMenu()
 	if menu:IsShown() and not InCombatLockdown() then menu:Hide() end
@@ -224,20 +224,34 @@ function ns.OpenMenu(bag, slot, owner)
 
 	AnchorAbove(owner)
 	ShowEntries(actions, item)
-	shown.bag, shown.slot, shown.itemID = bag, slot, item.itemID
+	shown.bag, shown.slot, shown.itemID, shown.owner = bag, slot, item.itemID, owner
 	menu:Show()
+end
+
+function ns.ToggleMenu(bag, slot, owner)
+	if menu:IsShown() then
+		ns.CloseMenu()
+	else
+		ns.OpenMenu(bag, slot, owner)
+	end
+end
+
+local function IsTogglingClickOnShownItem(button)
+	return ns.IsPlainAltRightClick(button) and shown.owner ~= nil and shown.owner:IsMouseOver()
 end
 
 local CLOSE_WHEN = {
 	PLAYER_REGEN_DISABLED = function() return true end,
 	BAG_UPDATE_DELAYED = function() return ns.SlotItemID(shown.bag, shown.slot) ~= shown.itemID end,
-	GLOBAL_MOUSE_DOWN = function() return not menu:IsMouseOver() end,
+	GLOBAL_MOUSE_DOWN = function(button)
+		return not menu:IsMouseOver() and not IsTogglingClickOnShownItem(button)
+	end,
 }
 
 local closer = CreateFrame("Frame")
 for event in pairs(CLOSE_WHEN) do
 	closer:RegisterEvent(event)
 end
-closer:SetScript("OnEvent", function(_, event)
-	if menu:IsShown() and CLOSE_WHEN[event]() then ns.CloseMenu() end
+closer:SetScript("OnEvent", function(_, event, ...)
+	if menu:IsShown() and CLOSE_WHEN[event](...) then ns.CloseMenu() end
 end)
