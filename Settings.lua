@@ -26,6 +26,7 @@ local function RegisterSettingsPanel()
 	Settings.CreateCheckbox(category, iconsOnly,
 		"Show only the action icons, in a row above the item, instead of a list with names.")
 	ns.RegisterOrderPanel(category)
+	ns.RegisterAboutPanel(category)
 	Settings.RegisterAddOnCategory(category)
 end
 

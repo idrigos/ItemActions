@@ -31,6 +31,8 @@ Escape closes just the menu, leaving your bags open. Clicking elsewhere or enter
 
 With [Masque](https://github.com/SFX-WoW/Masque) installed, the action icons follow your Masque skin; pick it under Masque's *ItemActions* group (`/msq`). ItemActions only talks to Masque through LibStub and never bundles it.
 
+*Options → AddOns → ItemActions → About* shows the version and links to the project (GitHub now; CurseForge and Wago once it's published there), each in a box you can click and copy with Ctrl+C.
+
 `/itemactions debug` toggles debug output: each open attempt prints where it stopped.
 
 ## Adding your own actions
@@ -99,6 +101,7 @@ These only call the other addon's public functions and never include its code.
 | `Registry.lua` | the public `ItemActions` API: registering and judging actions |
 | `Ranks.lua` | each action's rank, your saved changes to it, and the resulting order |
 | `OrderPanel.lua` | the *Action order* settings page |
+| `AboutPanel.lua` | the *About* settings page: version and links |
 | `Builtins.lua` | the built-in spell actions, registered through the API |
 | `Integrations/*.lua` | one file per supported addon; each does nothing unless that addon is installed |
 | `Masque.lua` | optional Masque skinning of the action icons |
@@ -119,6 +122,7 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] `ActionButtonUseKeyDown` on/off: no double casts, menu closes after the cast
 - [ ] Pressing the key, or Alt + right-clicking the same item, while the menu is open closes it; Alt + right-click on another item switches to it
 - [ ] Action order page: arrows move actions, Show ranks reveals ranks and ids, typed ranks apply, Reset order restores defaults, and the menu follows the new order
+- [ ] About page: version and notes show, the GitHub box selects for copying and can't be edited, CurseForge and Wago say *Not published yet*
 - [ ] Icons and rows follow rank order: lowest rank leftmost in the icon row, next to the item in the list
 - [x] Masque skins the icons in both layouts, and a skin change applies on the next open
 - [x] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged

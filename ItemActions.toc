@@ -3,6 +3,7 @@
 ## Notes: A small menu of actions above a bag item: Disenchant, Comprehend Scroll, Pick Lock, Prospecting, Milling, and any action other addons register.
 ## Author: Cal
 ## Version: 0.1.0
+## X-Website: https://github.com/dobergit/ItemActions
 ## SavedVariables: ItemActionsDB
 ## OptionalDeps: Masque, Scrap, Auctionator, Pawn, RCLootCouncil, Gargul
 
@@ -19,6 +20,7 @@ Integrations\RCLootCouncil.lua
 Integrations\Gargul.lua
 Masque.lua
 OrderPanel.lua
+AboutPanel.lua
 Menu.lua
 Hover.lua
 Commands.lua
