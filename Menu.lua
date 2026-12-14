@@ -3,6 +3,7 @@ local _, ns = ...
 local ROW = { width = 150, height = 22, gap = 1 }
 local ICON = { size = 32, gap = 2 }
 local UNKNOWN_ICON = 134400
+local UNUSABLE_TINT = { icon = { r = 1, g = 0.1, b = 0.1 }, label = RED_FONT_COLOR }
 local SECURE_ATTRIBUTES = { "type", "spell", "target-bag", "target-slot", "macrotext" }
 
 local menu = CreateFrame("Frame", "ItemActionsMenu", UIParent)
@@ -156,12 +157,24 @@ local function ArmSecureAction(entry, action, item)
 	end
 end
 
+local function ShowUsability(entry, usable)
+	local icon, label = UNUSABLE_TINT.icon, UNUSABLE_TINT.label
+	if usable then
+		entry.slot.icon:SetVertexColor(1, 1, 1)
+		entry.label:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+	else
+		entry.slot.icon:SetVertexColor(icon.r, icon.g, icon.b)
+		entry.label:SetTextColor(label:GetRGB())
+	end
+end
+
 local function FillEntry(entry, action, item)
 	ArmSecureAction(entry, action, item)
 	local label, icon = LabelAndIcon(action, item)
 	entry.action, entry.item, entry.labelText = action, item, label
 	entry.label:SetText(label)
 	entry.slot.icon:SetTexture(icon)
+	ShowUsability(entry, ns.IsUsable(action, item))
 end
 
 local function SizeMenuTo(count)

@@ -57,6 +57,9 @@ local function Validate(action)
 	if action.icon ~= nil and not IsOneOf(action.icon, "number", "string", "function") then
 		Refuse(("action %q: icon must be a texture path, a file ID or a function(item)."):format(action.id))
 	end
+	if action.usable ~= nil and type(action.usable) ~= "function" then
+		Refuse(("action %q: usable must be a function(item)."):format(action.id))
+	end
 	if action.emptySlots ~= nil and type(action.emptySlots) ~= "boolean" then
 		Refuse(("action %q: emptySlots must be true or false."):format(action.id))
 	end
@@ -77,6 +80,7 @@ local function Copy(action, kind)
 		emptySlots = action.emptySlots == true,
 		sequence = registrations,
 		matches = action.matches,
+		usable = action.usable,
 		spell = action.spell,
 		macro = action.macro,
 		run = action.run,
@@ -113,6 +117,12 @@ end
 local function Matches(action, item)
 	local ok, fits = xpcall(action.matches, geterrorhandler(), item)
 	return ok and fits and true or false
+end
+
+function ns.IsUsable(action, item)
+	if not action.usable then return true end
+	local ok, usable = xpcall(action.usable, geterrorhandler(), item)
+	return not ok or usable ~= false
 end
 
 function ns.RegisteredActions()

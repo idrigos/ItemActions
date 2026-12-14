@@ -15,6 +15,10 @@ local function IsDisenchantable(item)
 		and item.quality <= Enum.ItemQuality.Epic
 end
 
+local function MeetsRequirements(item)
+	return not item.hasUnmetRequirement
+end
+
 local function IsUndecipheredScroll(item)
 	return item.name ~= nil and item.name:find("^Scroll: ") ~= nil
 end
@@ -33,8 +37,13 @@ end
 
 local BUILTINS = {
 	{ id = "ItemActions:Disenchant", spell = SPELL.DISENCHANT, matches = IsDisenchantable },
-	{ id = "ItemActions:ComprehendScroll", spell = SPELL.COMPREHEND_SCROLL, matches = IsUndecipheredScroll },
-	{ id = "ItemActions:PickLock", spell = SPELL.PICK_LOCK, matches = IsLockbox },
+	{
+		id = "ItemActions:ComprehendScroll",
+		spell = SPELL.COMPREHEND_SCROLL,
+		matches = IsUndecipheredScroll,
+		usable = MeetsRequirements,
+	},
+	{ id = "ItemActions:PickLock", spell = SPELL.PICK_LOCK, matches = IsLockbox, usable = MeetsRequirements },
 	{ id = "ItemActions:Prospecting", spell = SPELL.PROSPECTING, matches = IsProspectableStack },
 	{ id = "ItemActions:Milling", spell = SPELL.MILLING, matches = IsMillableStack },
 }

@@ -7,6 +7,8 @@ Built in:
 - **Disenchant**: uncommon to epic weapons and armour
 - **Comprehend Scroll**: undeciphered Forever scrolls (`Scroll: …`)
 - **Pick Lock**: locked items
+
+Comprehend Scroll and Pick Lock show tinted red when the item's tooltip says you don't meet its requirement yet, such as *Requires Comprehension (15)*.
 - **Prospecting**: stacks of 5+ prospectable ore
 - **Milling**: stacks of 5+ millable herbs
 
@@ -68,10 +70,11 @@ An action is a table with:
 | `label` | unless `spell` | Text in the menu and the icon tooltip, or `function(item) → text` to vary it per item. Spell actions default to the spell's name. |
 | `title` | if `label` is a function | Fixed name shown in the *Action order* settings list, which has no item to pass to a label function. Optional otherwise; defaults to the label or the spell's name. |
 | `icon` | no | Texture path or file ID, or `function(item) → texture`. Spell actions default to the spell's icon. |
+| `usable` | no | `function(item) → boolean`. Return `false` to show the action tinted red, the way the game marks things you can't use yet (e.g. a skill too low); it stays clickable. |
 | `emptySlots` | no | `true` to also be offered on empty bag slots; `matches` then gets an `item` with `isEmpty = true` and only `bag`, `slot`, `count = 0` and `sellPrice = 0` set. Other actions never see empty slots. |
 | `rank` | yes | Number, fractions allowed; lower comes first: leftmost in the icon row, next to the item in the list. Equal ranks keep registration order. Built-ins use 10–50 and integrations 60–92; pick a value between two actions to place yours between them. |
 
-`item` is a read-only table: `bag`, `slot`, `isEmpty`, `itemID`, `link`, `count`, `name`, `quality`, `classID`, `subclassID`, `sellPrice` (0 if it can't be sold), `bindType`, `isLockbox`, `isProspectable`, `isMillable`, `startsQuest`.
+`item` is a read-only table: `bag`, `slot`, `isEmpty`, `itemID`, `link`, `count`, `name`, `quality`, `classID`, `subclassID`, `sellPrice` (0 if it can't be sold), `bindType`, `isLockbox`, `isProspectable`, `isMillable`, `startsQuest`, `hasUnmetRequirement` (the tooltip has a red *Requires …* line, such as a skill or level you don't have yet).
 
 `ItemActions.UnregisterAction(id)` removes an action and returns whether it was registered. `ItemActions.API_VERSION` is `1`.
 
@@ -127,6 +130,7 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] Pressing the key, or Alt + right-clicking the same item, while the menu is open closes it; Alt + right-click on another item switches to it
 - [ ] Action order page: arrows move actions, Show ranks reveals ranks and ids, typed ranks apply, Reset order restores defaults, and the menu follows the new order
 - [ ] About page: version and notes show, the GitHub box selects for copying and can't be edited, CurseForge and Wago say *Not published yet*
+- [ ] An item whose tooltip has a red *Requires …* line (a scroll above your Comprehension, a lockbox above your Lockpicking) shows its action tinted red, in both layouts
 - [ ] Icons and rows follow rank order: lowest rank leftmost in the icon row, next to the item in the list
 - [x] Masque skins the icons in both layouts, and a skin change applies on the next open
 - [x] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged
