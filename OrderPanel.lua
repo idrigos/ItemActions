@@ -1,12 +1,20 @@
 local _, ns = ...
 
 local ROW = { height = 26, gap = 2 }
+local LIST_PADDING = 6
+local LIST_BACKDROP = {
+	bgFile = "Interface\\Buttons\\WHITE8x8",
+	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+	edgeSize = 12,
+	insets = { left = 3, right = 3, top = 3, bottom = 3 },
+}
 local UNKNOWN_ICON = 134400
 local MOVE_UP, MOVE_DOWN = -1, 1
 
 local panel = CreateFrame("Frame")
 local rows = {}
 local showRanks = false
+local lastMovedID
 
 local function DisplayName(action)
 	if type(action.label) == "string" then return action.label end
@@ -27,7 +35,8 @@ end
 local Refresh
 
 local function ApplyTypedRank(box)
-	ns.SetRank(box:GetParent().action, tonumber(box:GetText()))
+	local action = box:GetParent().action
+	if ns.SetRank(action, tonumber(box:GetText())) then lastMovedID = action.id end
 	Refresh()
 end
 
@@ -40,6 +49,7 @@ local function CreateArrow(row, direction, texturePrefix)
 	arrow:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
 	arrow:SetScript("OnClick", function()
 		ns.MoveAction(row.action, direction)
+		lastMovedID = row.action.id
 		Refresh()
 	end)
 	return arrow
@@ -58,14 +68,30 @@ local function CreateRankBox(row)
 	return box
 end
 
+local function CreateRowShade(row, layer, r, g, b, alpha)
+	local shade = row:CreateTexture(nil, layer)
+	shade:SetAllPoints()
+	shade:SetColorTexture(r, g, b, alpha)
+	shade:Hide()
+	return shade
+end
+
 local function CreateRow(index)
-	local row = CreateFrame("Frame", nil, panel)
+	local row = CreateFrame("Frame", nil, panel.list)
 	row:SetHeight(ROW.height)
-	row:SetPoint("TOPLEFT", panel.listTop, "BOTTOMLEFT", 0, -(index - 1) * (ROW.height + ROW.gap))
-	row:SetPoint("RIGHT", -16, 0)
+	row:SetPoint("TOPLEFT", LIST_PADDING, -LIST_PADDING - (index - 1) * (ROW.height + ROW.gap))
+	row:SetPoint("RIGHT", -LIST_PADDING, 0)
+	row:EnableMouse(true)
+
+	row.stripe = CreateRowShade(row, "BACKGROUND", 1, 1, 1, 0.04)
+	row.stripe:SetShown(index % 2 == 0)
+	row.moved = CreateRowShade(row, "BORDER", 1, 0.82, 0, 0.15)
+	row.hover = CreateRowShade(row, "BORDER", 1, 1, 1, 0.08)
+	row:SetScript("OnEnter", function() row.hover:Show() end)
+	row:SetScript("OnLeave", function() row.hover:Hide() end)
 
 	row.up = CreateArrow(row, MOVE_UP, "Interface\\Buttons\\Arrow-Up")
-	row.up:SetPoint("LEFT", 0, 0)
+	row.up:SetPoint("LEFT", 4, 0)
 	row.down = CreateArrow(row, MOVE_DOWN, "Interface\\Buttons\\Arrow-Down")
 	row.down:SetPoint("LEFT", row.up, "RIGHT", 2, 0)
 
@@ -103,6 +129,7 @@ local function FillRow(row, action, index, count)
 	row.rank:SetText(FormatRank(ns.RankOf(action)))
 	row.id:SetShown(showRanks)
 	row.id:SetText(action.id .. (ns.IsRankChanged(action) and ("  (default " .. FormatRank(action.rank) .. ")") or ""))
+	row.moved:SetShown(action.id == lastMovedID)
 	row:Show()
 end
 
@@ -114,6 +141,7 @@ Refresh = function()
 	for index = #ordered + 1, #rows do
 		rows[index]:Hide()
 	end
+	panel.list:SetHeight(2 * LIST_PADDING + #ordered * (ROW.height + ROW.gap) - ROW.gap)
 end
 
 local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -144,14 +172,19 @@ reset:SetPoint("LEFT", ranksLabel, "RIGHT", 24, 0)
 reset:SetText("Reset order")
 reset:SetScript("OnClick", function()
 	ns.ResetRanks()
+	lastMovedID = nil
 	Refresh()
 end)
 
-panel.listTop = CreateFrame("Frame", nil, panel)
-panel.listTop:SetSize(1, 1)
-panel.listTop:SetPoint("TOPLEFT", ranksToggle, "BOTTOMLEFT", 4, -8)
+panel.list = CreateFrame("Frame", nil, panel, "BackdropTemplate")
+panel.list:SetPoint("TOPLEFT", ranksToggle, "BOTTOMLEFT", 4, -8)
+panel.list:SetPoint("RIGHT", -16, 0)
+panel.list:SetBackdrop(LIST_BACKDROP)
+panel.list:SetBackdropColor(0, 0, 0, 0.35)
+panel.list:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
 
 panel:SetScript("OnShow", Refresh)
+panel:SetScript("OnHide", function() lastMovedID = nil end)
 
 function ns.RegisterOrderPanel(category)
 	Settings.RegisterCanvasLayoutSubcategory(category, panel, "Action order")

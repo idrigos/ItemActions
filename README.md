@@ -10,6 +10,8 @@ Built in:
 - **Prospecting**: stacks of 5+ prospectable ore
 - **Milling**: stacks of 5+ millable herbs
 
+A built-in spell is only registered on clients that have it, so Prospecting and Milling don't appear on Forever or Classic Era, and Comprehend Scroll only appears on Forever.
+
 Spell actions only show when your character knows the spell.
 
 ## Usage
@@ -102,6 +104,7 @@ These only call the other addon's public functions and never include its code.
 | `Ranks.lua` | each action's rank, your saved changes to it, and the resulting order |
 | `OrderPanel.lua` | the *Action order* settings page |
 | `AboutPanel.lua` | the *About* settings page: version and links |
+| `Textures/` | the About page's link icons, from Spoken (MIT); see [THIRD_PARTY.md](THIRD_PARTY.md) |
 | `Builtins.lua` | the built-in spell actions, registered through the API |
 | `Integrations/*.lua` | one file per supported addon; each does nothing unless that addon is installed |
 | `Masque.lua` | optional Masque skinning of the action icons |

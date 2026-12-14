@@ -1,10 +1,11 @@
 local ADDON, ns = ...
 
 local NOT_PUBLISHED = "Not published yet"
+local TEXTURES = "Interface\\AddOns\\" .. ADDON .. "\\Textures\\"
 local LINKS = {
-	{ name = "GitHub", url = "https://github.com/dobergit/ItemActions" },
-	{ name = "CurseForge", url = nil },
-	{ name = "Wago", url = nil },
+	{ name = "GitHub", icon = TEXTURES .. "LinkGitHub", url = "https://github.com/dobergit/ItemActions" },
+	{ name = "CurseForge", icon = TEXTURES .. "LinkCurseForge", url = nil },
+	{ name = "Wago", icon = TEXTURES .. "LinkWago", url = nil },
 }
 
 local panel = CreateFrame("Frame")
@@ -17,8 +18,14 @@ local function KeepShowing(box, text)
 end
 
 local function CreateLinkRow(link, anchor)
+	local icon = panel:CreateTexture(nil, "ARTWORK")
+	icon:SetSize(24, 24)
+	icon:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -12)
+	icon:SetTexture(link.icon)
+	icon:SetDesaturated(link.url == nil)
+
 	local label = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-	label:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -14)
+	label:SetPoint("LEFT", icon, "RIGHT", 8, 0)
 	label:SetWidth(100)
 	label:SetJustifyH("LEFT")
 	label:SetText(link.name)
@@ -37,7 +44,7 @@ local function CreateLinkRow(link, anchor)
 	box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
 	box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-	return label
+	return icon
 end
 
 local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")

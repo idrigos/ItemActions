@@ -39,7 +39,11 @@ local BUILTINS = {
 	{ id = "ItemActions:Milling", spell = SPELL.MILLING, matches = IsMillableStack },
 }
 
+local function ClientHasSpell(spellID)
+	return C_Spell.GetSpellInfo(spellID) ~= nil
+end
+
 for index, action in ipairs(BUILTINS) do
 	action.rank = index * 10
-	ItemActions.RegisterAction(action)
+	if ClientHasSpell(action.spell) then ItemActions.RegisterAction(action) end
 end
