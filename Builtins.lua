@@ -1,5 +1,3 @@
-local _, ns = ...
-
 local SPELL = {
 	DISENCHANT = 13262,
 	COMPREHEND_SCROLL = 1296017,
@@ -33,18 +31,15 @@ local function IsMillableStack(item)
 	return item.isMillable and item.count >= MIN_STACK_TO_PROCESS
 end
 
-local RULES = {
-	{ spellID = SPELL.DISENCHANT, fits = IsDisenchantable },
-	{ spellID = SPELL.COMPREHEND_SCROLL, fits = IsUndecipheredScroll },
-	{ spellID = SPELL.PICK_LOCK, fits = IsLockbox },
-	{ spellID = SPELL.PROSPECTING, fits = IsProspectableStack },
-	{ spellID = SPELL.MILLING, fits = IsMillableStack },
+local BUILTINS = {
+	{ id = "ItemActions:Disenchant", spell = SPELL.DISENCHANT, matches = IsDisenchantable },
+	{ id = "ItemActions:ComprehendScroll", spell = SPELL.COMPREHEND_SCROLL, matches = IsUndecipheredScroll },
+	{ id = "ItemActions:PickLock", spell = SPELL.PICK_LOCK, matches = IsLockbox },
+	{ id = "ItemActions:Prospecting", spell = SPELL.PROSPECTING, matches = IsProspectableStack },
+	{ id = "ItemActions:Milling", spell = SPELL.MILLING, matches = IsMillableStack },
 }
 
-function ns.JudgeRules(item, knowsSpell)
-	local verdicts = {}
-	for i, rule in ipairs(RULES) do
-		verdicts[i] = { spellID = rule.spellID, known = knowsSpell(rule.spellID), fits = rule.fits(item) }
-	end
-	return verdicts
+for index, action in ipairs(BUILTINS) do
+	action.order = index * 10
+	ItemActions.RegisterAction(action)
 end

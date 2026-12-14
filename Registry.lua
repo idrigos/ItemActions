@@ -1,0 +1,105 @@
+local _, ns = ...
+
+local DEFAULT_ORDER = 100
+local KINDS = { "spell", "macro", "run" }
+
+local actions = {}
+local byId = {}
+local registrations = 0
+
+local function Refuse(message)
+	error("ItemActions.RegisterAction: " .. message, 3)
+end
+
+local function KindOf(action)
+	local found
+	for _, kind in ipairs(KINDS) do
+		if action[kind] ~= nil then
+			if found then Refuse(("action %q sets both %s and %s; give exactly one."):format(action.id, found, kind)) end
+			found = kind
+		end
+	end
+	if not found then Refuse(("action %q needs one of spell, macro or run."):format(action.id)) end
+	return found
+end
+
+local function Validate(action)
+	if type(action) ~= "table" then Refuse("expected an action table.") end
+	if type(action.id) ~= "string" or action.id == "" then Refuse("the action needs a non-empty string id.") end
+	if byId[action.id] then Refuse(("an action with id %q is already registered."):format(action.id)) end
+	if type(action.matches) ~= "function" then Refuse(("action %q needs a matches(item) function."):format(action.id)) end
+	local kind = KindOf(action)
+	if kind == "spell" and type(action.spell) ~= "number" then
+		Refuse(("action %q: spell must be a spell ID."):format(action.id))
+	end
+	if kind ~= "spell" and type(action[kind]) ~= "function" then
+		Refuse(("action %q: %s must be a function(item)."):format(action.id, kind))
+	end
+	if kind ~= "spell" and type(action.label) ~= "string" then
+		Refuse(("action %q needs a label; only spell actions take the spell's name."):format(action.id))
+	end
+	if action.order ~= nil and type(action.order) ~= "number" then
+		Refuse(("action %q: order must be a number."):format(action.id))
+	end
+	return kind
+end
+
+local function ComesFirst(a, b)
+	if a.order ~= b.order then return a.order < b.order end
+	return a.sequence < b.sequence
+end
+
+local function Copy(action, kind)
+	return {
+		id = action.id,
+		kind = kind,
+		label = action.label,
+		icon = action.icon,
+		order = action.order or DEFAULT_ORDER,
+		sequence = registrations,
+		matches = action.matches,
+		spell = action.spell,
+		macro = action.macro,
+		run = action.run,
+	}
+end
+
+ItemActions = {
+	API_VERSION = 1,
+}
+
+function ItemActions.RegisterAction(action)
+	local kind = Validate(action)
+	registrations = registrations + 1
+	local registered = Copy(action, kind)
+	actions[#actions + 1] = registered
+	byId[registered.id] = registered
+	table.sort(actions, ComesFirst)
+end
+
+function ItemActions.UnregisterAction(id)
+	local registered = byId[id]
+	if not registered then return false end
+	byId[id] = nil
+	for index, action in ipairs(actions) do
+		if action == registered then
+			table.remove(actions, index)
+			break
+		end
+	end
+	return true
+end
+
+local function Matches(action, item)
+	local ok, fits = xpcall(action.matches, geterrorhandler(), item)
+	return ok and fits and true or false
+end
+
+function ns.JudgeActions(item, knowsSpell)
+	local verdicts = {}
+	for index, action in ipairs(actions) do
+		local known = action.kind ~= "spell" or knowsSpell(action.spell)
+		verdicts[index] = { action = action, known = known, fits = known and Matches(action, item) }
+	end
+	return verdicts
+end

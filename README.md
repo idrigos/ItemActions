@@ -1,21 +1,23 @@
 # ItemActions
 
-A minimal WoW: Forever addon: hover a bag item and get a small list of the actions that fit it, right above the item.
+A minimal WoW: Forever addon: hover a bag item and get a small menu of the actions that fit it, right above the item. Other addons can add their own actions to it.
+
+Built in:
 
 - **Disenchant**: uncommon to epic weapons and armour
 - **Comprehend Scroll**: undeciphered Forever scrolls (`Scroll: …`)
 - **Pick Lock**: locked items
-- **Prospecting**: stacks of 5+ ore
-- **Milling**: stacks of 5+ herbs
+- **Prospecting**: stacks of 5+ prospectable ore
+- **Milling**: stacks of 5+ millable herbs
 
-Only actions your character knows are shown.
+Spell actions only show when your character knows the spell.
 
 ## Usage
 
 - Bind a key under *Key Bindings → AddOns → ItemActions*, hover an item and press it, or
 - Alt + right-click the item.
 
-Escape, clicking elsewhere, or entering combat closes the list. It can't open in combat.
+Escape, clicking elsewhere, or entering combat closes the menu. It can't open in combat.
 
 ## Settings
 
@@ -25,11 +27,48 @@ Escape, clicking elsewhere, or entering combat closes the list. It can't open in
 
 `/itemactions debug` toggles debug output: each open attempt prints where it stopped.
 
+## Adding your own actions
+
+Add `## OptionalDeps: ItemActions` to your `.toc`, then register actions at load time:
+
+```lua
+if not ItemActions then return end
+
+ItemActions.RegisterAction({
+	id = "MyAddon:LinkInChat",
+	label = "Link in chat",
+	icon = "Interface\\Icons\\INV_Misc_Note_01",
+	matches = function(item) return item.link ~= nil end,
+	run = function(item) ChatFrame_OpenChat(item.link) end,
+})
+```
+
+A full example addon is in [`examples/ItemActions_LinkInChat`](examples/ItemActions_LinkInChat).
+
+An action is a table with:
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | Unique string; prefix it with your addon's name. Registering the same id twice is an error. |
+| `matches` | yes | `function(item) → boolean`: whether the action fits this item. |
+| `spell` | one of these three | Spell ID to cast on the item. Shown only if the character knows it. |
+| `macro` | one of these three | `function(item) → macrotext`, run as a secure macro. |
+| `run` | one of these three | `function(item)`, plain Lua run on click. Can't cast spells or use items. |
+| `label` | unless `spell` | Text in the menu and the icon tooltip. Spell actions default to the spell's name. |
+| `icon` | no | Texture path or file ID. Spell actions default to the spell's icon. |
+| `order` | no | Number; lower comes first, next to the item. Built-ins use 10–50, the default is 100. |
+
+`item` is a read-only table: `bag`, `slot`, `itemID`, `link`, `count`, `name`, `quality`, `classID`, `subclassID`, `isLockbox`, `isProspectable`, `isMillable`.
+
+`ItemActions.UnregisterAction(id)` removes an action and returns whether it was registered. `ItemActions.API_VERSION` is `1`.
+
+An error inside your `matches`, `macro` or `run` goes to the game's error handler and doesn't stop the other actions.
+
 ## How it works
 
 - **Finding the item:** hooks `GameTooltip:SetBagItem(bag, slot)`, which Blizzard's bags and most bag addons call on hover, so it doesn't depend on any one bag addon. Falls back to probing the frame under the mouse (`GetBagID`/`GetID` and similar).
-- **Matching:** the item in the slot is read once into a plain value (quality, class, stack size, and whether its tooltip says *Locked*, *Prospectable* or *Millable*). Each rule in `Rules.lua` is a pure check on that value, keyed by spell ID, so it works in any client language.
-- **Casting:** each entry is a `SecureActionButtonTemplate` button with a `/cast <Spell>` + `/use <bag> <slot>` macro, using the spell's name in the client's language. The click on the entry is the hardware event the game requires.
+- **Matching:** the item in the slot is read once into a plain value (quality, class, stack size, and whether its tooltip says *Locked*, *Prospectable* or *Millable*). Every action, built-in or not, is a pure check on that value.
+- **Casting:** each entry is a `SecureActionButtonTemplate` button. Spell actions use `type = "spell"` with `target-bag` / `target-slot`, so they work by spell ID in any client language. The click on the entry is the hardware event the game requires.
 - **Safety:** closes if the item in that slot changes (`BAG_UPDATE_DELAYED`) and before combat lockdown (`PLAYER_REGEN_DISABLED`).
 
 | File | Holds |
@@ -37,14 +76,15 @@ Escape, clicking elsewhere, or entering combat closes the list. It can't open in
 | `Log.lua` | chat, debug and error-frame output |
 | `Settings.lua` | saved variables and the settings panel |
 | `Item.lua` | reading a bag slot into an item value |
-| `Rules.lua` | which spell fits which item |
+| `Registry.lua` | the public `ItemActions` API: registering and judging actions |
+| `Builtins.lua` | the built-in spell actions, registered through the API |
 | `Menu.lua` | the menu frame: entries, layout, opening and closing |
 | `Hover.lua` | knowing which bag slot is hovered; the keybind and Alt + right-click |
 | `Commands.lua` | `/itemactions` |
 
 ## Install
 
-Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of Warcraft\<Forever client folder>\Interface\AddOns\ItemActions\`, then `/reload` (or log in).
+Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of Warcraft\<Forever client folder>\Interface\AddOns\ItemActions\`, then `/reload` (or log in). Copy `examples/ItemActions_LinkInChat` next to it as its own addon folder if you want the example.
 
 ## Status / to verify in game
 
@@ -52,4 +92,5 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] Alt + right-click opens without also using the item (Blizzard bags, EllesmereUI, Bagnon)
 - [ ] Keybind works while hovering in EllesmereUI and Bagnon
 - [ ] Item rules match, especially scroll names
-- [ ] `ActionButtonUseKeyDown` on/off: no double casts, list closes after the cast
+- [ ] `ActionButtonUseKeyDown` on/off: no double casts, menu closes after the cast
+- [ ] With EllesmereUI's Quick Actions icon on, its own Alt-click cast catches Alt + right-click on disenchantable and lockable items; the keybind still works

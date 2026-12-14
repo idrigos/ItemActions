@@ -2,7 +2,8 @@ local _, ns = ...
 
 local ROW = { width = 150, height = 22, gap = 1 }
 local ICON = { size = 32, gap = 2 }
-local MAX_ENTRIES = 6
+local UNKNOWN_ICON = 134400
+local SECURE_ATTRIBUTES = { "type", "spell", "target-bag", "target-slot", "macrotext" }
 
 local menu = CreateFrame("Frame", "ItemActionsMenu", UIParent)
 menu:SetSize(1, 1)
@@ -17,9 +18,9 @@ function ns.CloseMenu()
 end
 
 local function ShowNameTooltip(entry)
-	if not ns.db.iconsOnly or not entry.spellName then return end
+	if not ns.db.iconsOnly or not entry.labelText then return end
 	GameTooltip:SetOwner(entry, "ANCHOR_TOP")
-	GameTooltip:SetText(entry.spellName)
+	GameTooltip:SetText(entry.labelText)
 	GameTooltip:Show()
 end
 
@@ -27,8 +28,10 @@ local function HideOwnTooltip(entry)
 	if GameTooltip:GetOwner() == entry then GameTooltip:Hide() end
 end
 
-local function CloseAfterFiringPress(_, _, down)
-	if (down == true) == GetCVarBool("ActionButtonUseKeyDown") then ns.CloseMenu() end
+local function OnFiringPress(entry, _, down)
+	if (down == true) ~= GetCVarBool("ActionButtonUseKeyDown") then return end
+	if entry.action.kind == "run" then xpcall(entry.action.run, geterrorhandler(), entry.item) end
+	ns.CloseMenu()
 end
 
 local function CreateEntry(index)
@@ -53,13 +56,15 @@ local function CreateEntry(index)
 
 	entry:SetScript("OnEnter", ShowNameTooltip)
 	entry:SetScript("OnLeave", HideOwnTooltip)
-	entry:SetScript("PostClick", CloseAfterFiringPress)
+	entry:SetScript("PostClick", OnFiringPress)
 	return entry
 end
 
 local entries = {}
-for index = 1, MAX_ENTRIES do
-	entries[index] = CreateEntry(index)
+
+local function EntryAt(index)
+	entries[index] = entries[index] or CreateEntry(index)
+	return entries[index]
 end
 
 local function PlaceInIconRow(entry, index, count)
@@ -89,24 +94,49 @@ local function PlaceEntry(entry, index, count)
 	end
 end
 
-local function FillEntry(entry, spell, bag, slot)
-	entry:SetAttribute("type", "macro")
-	entry:SetAttribute("macrotext", ("/cast %s\n/use %d %d"):format(spell.name, bag, slot))
-	entry.spellName = spell.name
-	entry.label:SetText(spell.name)
-	entry.icon:SetTexture(spell.iconID)
+local function LabelAndIcon(action)
+	if action.kind ~= "spell" then return action.label, action.icon or UNKNOWN_ICON end
+	local spell = C_Spell.GetSpellInfo(action.spell)
+	return action.label or spell.name, action.icon or spell.iconID
 end
 
-local function ShowEntries(spellIDs, bag, slot)
-	local count = math.min(#spellIDs, MAX_ENTRIES)
-	for index, entry in ipairs(entries) do
-		if index <= count then
-			PlaceEntry(entry, index, count)
-			FillEntry(entry, C_Spell.GetSpellInfo(spellIDs[index]), bag, slot)
-			entry:Show()
-		else
-			entry:Hide()
-		end
+local function MacroText(action, item)
+	local ok, text = xpcall(action.macro, geterrorhandler(), item)
+	return ok and text or nil
+end
+
+local function ArmSecureAction(entry, action, item)
+	for _, attribute in ipairs(SECURE_ATTRIBUTES) do
+		entry:SetAttribute(attribute, nil)
+	end
+	if action.kind == "spell" then
+		entry:SetAttribute("type", "spell")
+		entry:SetAttribute("spell", action.spell)
+		entry:SetAttribute("target-bag", item.bag)
+		entry:SetAttribute("target-slot", item.slot)
+	elseif action.kind == "macro" then
+		entry:SetAttribute("type", "macro")
+		entry:SetAttribute("macrotext", MacroText(action, item))
+	end
+end
+
+local function FillEntry(entry, action, item)
+	ArmSecureAction(entry, action, item)
+	local label, icon = LabelAndIcon(action)
+	entry.action, entry.item, entry.labelText = action, item, label
+	entry.label:SetText(label)
+	entry.icon:SetTexture(icon)
+end
+
+local function ShowEntries(actions, item)
+	for index, action in ipairs(actions) do
+		local entry = EntryAt(index)
+		PlaceEntry(entry, index, #actions)
+		FillEntry(entry, action, item)
+		entry:Show()
+	end
+	for index = #actions + 1, #entries do
+		entries[index]:Hide()
 	end
 end
 
@@ -121,15 +151,15 @@ local function AnchorAbove(owner)
 	end
 end
 
-local function KnownFittingSpells(item)
+local function FittingActions(item)
 	ns.Debug("item:", item.itemID, item.name, "quality", item.quality, "class", item.classID, item.subclassID,
 		"count", item.count)
-	local spellIDs = {}
-	for _, verdict in ipairs(ns.JudgeRules(item, IsPlayerSpell)) do
-		ns.Debug("  spell", verdict.spellID, "known:", verdict.known, "fits:", verdict.fits)
-		if verdict.known and verdict.fits then spellIDs[#spellIDs + 1] = verdict.spellID end
+	local fitting = {}
+	for _, verdict in ipairs(ns.JudgeActions(item, IsPlayerSpell)) do
+		ns.Debug("  ", verdict.action.id, "known:", verdict.known, "fits:", verdict.fits)
+		if verdict.fits then fitting[#fitting + 1] = verdict.action end
 	end
-	return spellIDs
+	return fitting
 end
 
 function ns.OpenMenu(bag, slot, owner)
@@ -141,14 +171,14 @@ function ns.OpenMenu(bag, slot, owner)
 	if not bag or not slot then return end
 
 	local item = ns.ReadItem(bag, slot)
-	local spellIDs = item and KnownFittingSpells(item) or {}
-	if #spellIDs == 0 then
+	local actions = item and FittingActions(item) or {}
+	if #actions == 0 then
 		ns.Warn("no actions you know fit this item.")
 		return
 	end
 
 	AnchorAbove(owner)
-	ShowEntries(spellIDs, bag, slot)
+	ShowEntries(actions, item)
 	shown.bag, shown.slot, shown.itemID = bag, slot, item.itemID
 	menu:Show()
 end
