@@ -40,6 +40,6 @@ local BUILTINS = {
 }
 
 for index, action in ipairs(BUILTINS) do
-	action.order = index * 10
+	action.rank = index * 10
 	ItemActions.RegisterAction(action)
 end

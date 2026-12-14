@@ -1,6 +1,5 @@
 local _, ns = ...
 
-local DEFAULT_ORDER = 100
 local KINDS = { "spell", "macro", "run" }
 
 local actions = {}
@@ -52,14 +51,14 @@ local function Validate(action)
 	if action.icon ~= nil and not IsOneOf(action.icon, "number", "string", "function") then
 		Refuse(("action %q: icon must be a texture path, a file ID or a function(item)."):format(action.id))
 	end
-	if action.order ~= nil and type(action.order) ~= "number" then
-		Refuse(("action %q: order must be a number."):format(action.id))
+	if type(action.rank) ~= "number" then
+		Refuse(("action %q needs a numeric rank; lower ranks come first."):format(action.id))
 	end
 	return kind
 end
 
 local function ComesFirst(a, b)
-	if a.order ~= b.order then return a.order < b.order end
+	if a.rank ~= b.rank then return a.rank < b.rank end
 	return a.sequence < b.sequence
 end
 
@@ -69,7 +68,7 @@ local function Copy(action, kind)
 		kind = kind,
 		label = action.label,
 		icon = action.icon,
-		order = action.order or DEFAULT_ORDER,
+		rank = action.rank,
 		sequence = registrations,
 		matches = action.matches,
 		spell = action.spell,

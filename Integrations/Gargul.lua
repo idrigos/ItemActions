@@ -8,7 +8,7 @@ end
 
 ItemActions.RegisterAction({
 	id = "ItemActions:GargulRollOff",
-	order = 91,
+	rank = 91,
 	label = "Roll off with Gargul",
 	icon = ICON,
 	matches = CanBeRolledOut,
@@ -17,7 +17,7 @@ ItemActions.RegisterAction({
 
 ItemActions.RegisterAction({
 	id = "ItemActions:GargulAward",
-	order = 92,
+	rank = 92,
 	label = "Award with Gargul",
 	icon = ICON,
 	matches = CanBeRolledOut,

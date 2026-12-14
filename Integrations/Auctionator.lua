@@ -35,7 +35,7 @@ end
 
 ItemActions.RegisterAction({
 	id = "ItemActions:AuctionatorSearch",
-	order = 70,
+	rank = 70,
 	label = "Search auction house",
 	icon = ICON,
 	matches = function(item) return item.name ~= nil and IsAuctionHouseOpen() end,
@@ -44,7 +44,7 @@ ItemActions.RegisterAction({
 
 ItemActions.RegisterAction({
 	id = "ItemActions:AuctionatorShoppingList",
-	order = 71,
+	rank = 71,
 	label = function(item)
 		return IsOnShoppingList(item) and "Remove from shopping list" or "Add to shopping list"
 	end,

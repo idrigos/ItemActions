@@ -8,7 +8,7 @@ end
 
 ItemActions.RegisterAction({
 	id = "ItemActions:PawnCompare",
-	order = 80,
+	rank = 80,
 	label = "Compare in Pawn",
 	icon = "Interface\\AddOns\\Pawn\\Textures\\PawnIcon",
 	matches = function(item)

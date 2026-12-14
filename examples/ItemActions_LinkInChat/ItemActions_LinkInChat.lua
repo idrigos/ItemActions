@@ -6,6 +6,7 @@ end
 
 ItemActions.RegisterAction({
 	id = "ItemActions_LinkInChat:Link",
+	rank = 100,
 	label = "Link in chat",
 	icon = "Interface\\Icons\\INV_Misc_Note_01",
 	matches = function(item) return item.link ~= nil end,

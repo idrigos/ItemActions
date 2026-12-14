@@ -41,6 +41,7 @@ if not ItemActions then return end
 ItemActions.RegisterAction({
 	id = "MyAddon:LinkInChat",
 	label = "Link in chat",
+	rank = 100,
 	icon = "Interface\\Icons\\INV_Misc_Note_01",
 	matches = function(item) return item.link ~= nil end,
 	run = function(item) ChatFrame_OpenChat(item.link) end,
@@ -60,7 +61,7 @@ An action is a table with:
 | `run` | one of these three | `function(item)`, plain Lua run on click. Can't cast spells or use items. |
 | `label` | unless `spell` | Text in the menu and the icon tooltip, or `function(item) → text` to vary it per item. Spell actions default to the spell's name. |
 | `icon` | no | Texture path or file ID, or `function(item) → texture`. Spell actions default to the spell's icon. |
-| `order` | no | Number; lower comes first, next to the item. Built-ins use 10–50, the default is 100. |
+| `rank` | yes | Number, fractions allowed; lower comes first: leftmost in the icon row, next to the item in the list. Equal ranks keep registration order. Built-ins use 10–50 and integrations 60–92; pick a value between two actions to place yours between them. |
 
 `item` is a read-only table: `bag`, `slot`, `itemID`, `link`, `count`, `name`, `quality`, `classID`, `subclassID`, `sellPrice` (0 if it can't be sold), `bindType`, `isLockbox`, `isProspectable`, `isMillable`, `startsQuest`.
 
