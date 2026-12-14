@@ -200,7 +200,7 @@ local function FittingActions(item)
 	ns.Debug("item:", item.itemID, item.name, "quality", item.quality, "class", item.classID, item.subclassID,
 		"count", item.count)
 	local fitting = {}
-	for _, verdict in ipairs(ns.JudgeActions(item, IsPlayerSpell)) do
+	for _, verdict in ipairs(ns.JudgeActions(ns.ActionsInRankOrder(), item, IsPlayerSpell)) do
 		ns.Debug("  ", verdict.action.id, "known:", verdict.known, "fits:", verdict.fits)
 		if verdict.fits then fitting[#fitting + 1] = verdict.action end
 	end

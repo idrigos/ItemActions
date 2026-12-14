@@ -60,11 +60,6 @@ local function Validate(action)
 	return kind
 end
 
-local function ComesFirst(a, b)
-	if a.rank ~= b.rank then return a.rank < b.rank end
-	return a.sequence < b.sequence
-end
-
 local function Copy(action, kind)
 	return {
 		id = action.id,
@@ -93,7 +88,6 @@ function ItemActions.RegisterAction(action)
 	local registered = Copy(action, kind)
 	actions[#actions + 1] = registered
 	byId[registered.id] = registered
-	table.sort(actions, ComesFirst)
 end
 
 function ItemActions.UnregisterAction(id)
@@ -114,9 +108,13 @@ local function Matches(action, item)
 	return ok and fits and true or false
 end
 
-function ns.JudgeActions(item, knowsSpell)
+function ns.RegisteredActions()
+	return actions
+end
+
+function ns.JudgeActions(orderedActions, item, knowsSpell)
 	local verdicts = {}
-	for index, action in ipairs(actions) do
+	for index, action in ipairs(orderedActions) do
 		local known = action.kind ~= "spell" or knowsSpell(action.spell)
 		local applies = known and (action.emptySlots or not item.isEmpty)
 		verdicts[index] = { action = action, known = known, fits = applies and Matches(action, item) }

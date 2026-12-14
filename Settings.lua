@@ -1,13 +1,15 @@
 local ADDON, ns = ...
 
-local DEFAULTS = { iconsOnly = false }
+local DEFAULTS = { iconsOnly = false, ranks = {} }
 
 ns.db = CopyTable(DEFAULTS)
 
 local function LoadSavedVariables()
 	ItemActionsDB = ItemActionsDB or {}
 	for key, value in pairs(DEFAULTS) do
-		if ItemActionsDB[key] == nil then ItemActionsDB[key] = value end
+		if ItemActionsDB[key] == nil then
+			ItemActionsDB[key] = type(value) == "table" and CopyTable(value) or value
+		end
 	end
 	ns.db = ItemActionsDB
 end
@@ -23,6 +25,7 @@ local function RegisterSettingsPanel()
 		"Icons only", DEFAULTS.iconsOnly, function() return ns.db.iconsOnly end, SetIconsOnly)
 	Settings.CreateCheckbox(category, iconsOnly,
 		"Show only the action icons, in a row above the item, instead of a list with names.")
+	ns.RegisterOrderPanel(category)
 	Settings.RegisterAddOnCategory(category)
 end
 

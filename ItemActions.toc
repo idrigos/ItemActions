@@ -10,6 +10,7 @@ Log.lua
 Settings.lua
 Item.lua
 Registry.lua
+Ranks.lua
 Builtins.lua
 Integrations\Scrap.lua
 Integrations\Auctionator.lua
@@ -17,6 +18,7 @@ Integrations\Pawn.lua
 Integrations\RCLootCouncil.lua
 Integrations\Gargul.lua
 Masque.lua
+OrderPanel.lua
 Menu.lua
 Hover.lua
 Commands.lua

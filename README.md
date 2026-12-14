@@ -27,6 +27,8 @@ Escape closes just the menu, leaving your bags open. Clicking elsewhere or enter
 
 - **Icons only**: show just the action icons in a horizontal row above the item; hover an icon for its name.
 
+*Options → AddOns → ItemActions → Action order* lists every registered action. Move one with its up and down arrows; the top action sits next to the item in the list, or leftmost in the icon row. Tick **Show ranks** to see and type each action's rank, its id, and its default when you've changed it. **Reset order** goes back to every addon's own ranks. Your changes are saved per action id, so an action you haven't touched keeps the rank its addon gave it.
+
 With [Masque](https://github.com/SFX-WoW/Masque) installed, the action icons follow your Masque skin; pick it under Masque's *ItemActions* group (`/msq`). ItemActions only talks to Masque through LibStub and never bundles it.
 
 `/itemactions debug` toggles debug output: each open attempt prints where it stopped.
@@ -95,6 +97,8 @@ These only call the other addon's public functions and never include its code.
 | `Settings.lua` | saved variables and the settings panel |
 | `Item.lua` | reading a bag slot into an item value |
 | `Registry.lua` | the public `ItemActions` API: registering and judging actions |
+| `Ranks.lua` | each action's rank, your saved changes to it, and the resulting order |
+| `OrderPanel.lua` | the *Action order* settings page |
 | `Builtins.lua` | the built-in spell actions, registered through the API |
 | `Integrations/*.lua` | one file per supported addon; each does nothing unless that addon is installed |
 | `Masque.lua` | optional Masque skinning of the action icons |
@@ -114,6 +118,7 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] Alt + right-click doesn't also use or equip the item (Blizzard bags, Bagnon)
 - [ ] `ActionButtonUseKeyDown` on/off: no double casts, menu closes after the cast
 - [ ] Pressing the key, or Alt + right-clicking the same item, while the menu is open closes it; Alt + right-click on another item switches to it
+- [ ] Action order page: arrows move actions, Show ranks reveals ranks and ids, typed ranks apply, Reset order restores defaults, and the menu follows the new order
 - [ ] Icons and rows follow rank order: lowest rank leftmost in the icon row, next to the item in the list
 - [x] Masque skins the icons in both layouts, and a skin change applies on the next open
 - [x] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged
