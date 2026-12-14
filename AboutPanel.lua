@@ -17,6 +17,28 @@ local function KeepShowing(box, text)
 	end
 end
 
+local function CreateCopyBox(url, label)
+	local box = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
+	box:SetSize(360, 20)
+	box:SetPoint("LEFT", label, "RIGHT", 12, 0)
+	box:SetAutoFocus(false)
+	local function Fill()
+		box:SetText(url)
+		box:SetCursorPosition(0)
+	end
+	box:SetScript("OnShow", function() C_Timer.After(0, Fill) end)
+	box:SetScript("OnTextChanged", function(self) KeepShowing(self, url) end)
+	box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+	box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+end
+
+local function CreateNotPublishedText(label)
+	local text = panel:CreateFontString(nil, "ARTWORK", "GameFontDisable")
+	text:SetPoint("LEFT", label, "RIGHT", 12, 0)
+	text:SetText(NOT_PUBLISHED)
+end
+
 local function CreateLinkRow(link, anchor)
 	local icon = panel:CreateTexture(nil, "ARTWORK")
 	icon:SetSize(24, 24)
@@ -30,20 +52,11 @@ local function CreateLinkRow(link, anchor)
 	label:SetJustifyH("LEFT")
 	label:SetText(link.name)
 
-	local text = link.url or NOT_PUBLISHED
-	local box = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
-	box:SetSize(360, 20)
-	box:SetPoint("LEFT", label, "RIGHT", 12, 0)
-	box:SetAutoFocus(false)
-	box:SetEnabled(link.url ~= nil)
-	box:SetScript("OnShow", function(self)
-		self:SetText(text)
-		self:SetCursorPosition(0)
-	end)
-	box:SetScript("OnTextChanged", function(self) KeepShowing(self, text) end)
-	box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
-	box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+	if link.url then
+		CreateCopyBox(link.url, label)
+	else
+		CreateNotPublishedText(label)
+	end
 	return icon
 end
 
