@@ -60,7 +60,7 @@ An action is a table with:
 | `icon` | no | Texture path or file ID, or `function(item) → texture`. Spell actions default to the spell's icon. |
 | `order` | no | Number; lower comes first, next to the item. Built-ins use 10–50, the default is 100. |
 
-`item` is a read-only table: `bag`, `slot`, `itemID`, `link`, `count`, `name`, `quality`, `classID`, `subclassID`, `isLockbox`, `isProspectable`, `isMillable`.
+`item` is a read-only table: `bag`, `slot`, `itemID`, `link`, `count`, `name`, `quality`, `classID`, `subclassID`, `sellPrice` (0 if it can't be sold), `bindType`, `isLockbox`, `isProspectable`, `isMillable`, `startsQuest`.
 
 `ItemActions.UnregisterAction(id)` removes an action and returns whether it was registered. `ItemActions.API_VERSION` is `1`.
 
@@ -70,7 +70,7 @@ An error inside your `matches`, `macro`, `run`, `label` or `icon` function goes 
 
 Built-in actions that appear when another addon is installed:
 
-- **[Scrap](https://www.curseforge.com/wow/addons/scrap)**: *Mark as junk* / *Unmark junk*, which toggles Scrap's junk mark for that item (every copy of it, as Scrap's own keybind does). Scrap then sells it at the vendor.
+- **[Scrap](https://www.curseforge.com/wow/addons/scrap)**: *Mark as junk* / *Unmark junk*, which toggles Scrap's junk mark for that item (every copy of it, as Scrap's own keybind does). Scrap then sells it at the vendor. *Mark as junk* is offered only for items with a sell price that aren't quest items (by Scrap's own quest test), because Scrap deletes marked worthless items by default; *Unmark junk* is always offered for an item that's already marked.
 
 These only call the other addon's public functions and never include its code.
 

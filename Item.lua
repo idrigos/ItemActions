@@ -1,12 +1,26 @@
 local _, ns = ...
 
-local function TooltipTexts(bag, slot)
-	local texts = {}
+local function TooltipLines(bag, slot)
+	local lines = {}
 	local tooltip = C_TooltipInfo.GetBagItem(bag, slot)
 	for _, line in ipairs(tooltip and tooltip.lines or {}) do
-		if line.leftText then texts[line.leftText] = true end
+		if line.leftText then lines[#lines + 1] = line.leftText end
 	end
-	return texts
+	return lines
+end
+
+local function HasLine(lines, text)
+	for _, line in ipairs(lines) do
+		if line == text then return true end
+	end
+	return false
+end
+
+local function HasLineContaining(lines, text)
+	for _, line in ipairs(lines) do
+		if line:find(text, 1, true) then return true end
+	end
+	return false
 end
 
 function ns.SlotItemID(bag, slot)
@@ -17,9 +31,9 @@ end
 function ns.ReadItem(bag, slot)
 	local info = C_Container.GetContainerItemInfo(bag, slot)
 	if not info then return nil end
-	local name, _, quality, _, _, _, _, _, _, _, _, classID, subclassID =
+	local name, _, quality, _, _, _, _, _, _, _, sellPrice, classID, subclassID, bindType =
 		C_Item.GetItemInfo(info.hyperlink or info.itemID)
-	local tooltip = TooltipTexts(bag, slot)
+	local tooltip = TooltipLines(bag, slot)
 	return {
 		bag = bag,
 		slot = slot,
@@ -30,8 +44,11 @@ function ns.ReadItem(bag, slot)
 		quality = quality,
 		classID = classID,
 		subclassID = subclassID,
-		isLockbox = tooltip[LOCKED] == true,
-		isProspectable = tooltip[ITEM_PROSPECTABLE] == true,
-		isMillable = tooltip[ITEM_MILLABLE] == true,
+		sellPrice = sellPrice or 0,
+		bindType = bindType,
+		isLockbox = HasLine(tooltip, LOCKED),
+		isProspectable = HasLine(tooltip, ITEM_PROSPECTABLE),
+		isMillable = HasLine(tooltip, ITEM_MILLABLE),
+		startsQuest = HasLineContaining(tooltip, ITEM_STARTS_QUEST),
 	}
 end
