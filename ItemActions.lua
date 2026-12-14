@@ -20,8 +20,19 @@ local ROW_HEIGHT = 22
 local MAX_BTNS   = 6
 local OPEN_ON_ALT_RIGHTCLICK = true
 
+
 BINDING_HEADER_ITEMACTIONS = "ItemActions"
 _G["BINDING_NAME_ITEMACTIONS_OPEN"] = "Show actions for hovered bag item"
+
+-- /itemactions debug toggles this: every open attempt prints where it stopped.
+local debugOn = false
+local function Dbg(...)
+	if debugOn then print("|cff88ccffItemActions|r", ...) end
+end
+local function FrameName(f)
+	return f and (f.GetName and f:GetName() or tostring(f)) or "nil"
+end
+
 
 -------------------------------------------------------------------------------
 -- Item helpers
@@ -48,8 +59,26 @@ local function IsLocked(bag, slot)
 	return false
 end
 
+-- The Forever client has the modern API (C_Item / C_Spell) and lacks the old globals;
+-- keep the globals as a fallback for older clients.
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+
+-- Returns the spell's name, icon and ID, or nil if the client can't resolve the name.
+local function SpellInfo(spell)
+	if C_Spell and C_Spell.GetSpellInfo then
+		local info = C_Spell.GetSpellInfo(spell)
+		if info then return info.name, info.iconID, info.spellID end
+	elseif GetSpellInfo then
+		local name, _, icon, _, _, _, spellID = GetSpellInfo(spell)
+		return name, icon, spellID
+	end
+end
+
 local function Knows(spell)
-	return GetSpellInfo(spell) ~= nil
+	local name, _, spellID = SpellInfo(spell)
+	if not name then return false end
+	if spellID and IsPlayerSpell then return IsPlayerSpell(spellID) end
+	return true
 end
 
 -------------------------------------------------------------------------------
@@ -95,9 +124,13 @@ local function ActionsFor(bag, slot)
 		bag = bag, slot = slot, itemID = itemID, count = count,
 		name = name, quality = quality, classID = classID, subclassID = subclassID,
 	}
+	Dbg("item:", itemID, name, "quality", quality, "class", classID, subclassID, "count", count)
 	local out = {}
 	for _, rule in ipairs(RULES) do
-		if Knows(rule.spell) and rule.test(it) then
+		local knows = Knows(rule.spell)
+		local fits = rule.test(it) and true or false
+		Dbg("  ", rule.spell, "known:", knows, "fits:", fits)
+		if knows and fits then
 			out[#out + 1] = rule.spell
 		end
 	end
@@ -157,10 +190,11 @@ end
 
 function ItemActions_Open(bag, slot, owner)
 	if InCombatLockdown() then Message("can't open in combat.") return end
+	Dbg("open bag", bag, "slot", slot, "owner", FrameName(owner))
 	if not bag or not slot then return end
 
 	local actions, itemID = ActionsFor(bag, slot)
-	if #actions == 0 then return end
+	if #actions == 0 then Message("no actions you know fit this item.") return end
 
 	useKeyDown = GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")
 	panel:ClearAllPoints()
@@ -182,7 +216,7 @@ function ItemActions_Open(bag, slot, owner)
 			btn:SetAttribute("type", "macro")
 			btn:SetAttribute("macrotext", "/cast " .. spell .. "\n/use " .. bag .. " " .. slot)
 			btn.text:SetText(spell)
-			btn.icon:SetTexture((select(3, GetSpellInfo(spell))))
+			btn.icon:SetTexture((select(2, SpellInfo(spell))))
 			btn:Show()
 		else
 			btn:Hide()
@@ -201,6 +235,7 @@ local hookedOwners = {}
 
 local function OnItemClick(self, button)
 	if not OPEN_ON_ALT_RIGHTCLICK then return end
+	Dbg("click", button, "alt", IsAltKeyDown(), "on", FrameName(self), "hovered owner matches:", hovered.owner == self)
 	if button == "RightButton" and IsAltKeyDown() and not IsShiftKeyDown() and not IsControlKeyDown()
 		and hovered.owner == self then
 		ItemActions_Open(hovered.bag, hovered.slot, self)
@@ -212,6 +247,7 @@ local function TryHookOwner(owner)
 	if owner.IsObjectType and owner:IsObjectType("Button") and owner.HookScript then
 		owner:HookScript("OnClick", OnItemClick)
 		hookedOwners[owner] = true
+		Dbg("hooked clicks on", FrameName(owner))
 	end
 end
 
@@ -236,11 +272,15 @@ end
 
 function ItemActions_OpenHovered()
 	local owner = hovered.owner
+	Dbg("key: last hovered bag", hovered.bag, "slot", hovered.slot, "owner", FrameName(owner),
+		"tooltip shown", GameTooltip:IsShown(), "tooltip owner matches", GameTooltip:GetOwner() == owner,
+		"mouse over owner", owner and owner:IsMouseOver() or false)
 	if owner and GameTooltip:IsShown() and GameTooltip:GetOwner() == owner and owner:IsMouseOver() then
 		ItemActions_Open(hovered.bag, hovered.slot, owner)
 		return
 	end
 	local bag, slot, f = ProbeMouseFocus()
+	Dbg("key: probe under mouse found bag", bag, "slot", slot, "frame", FrameName(f))
 	if bag then ItemActions_Open(bag, slot, f) end
 end
 
@@ -268,7 +308,18 @@ events:SetScript("OnEvent", function(_, event)
 end)
 
 SLASH_ITEMACTIONS1 = "/itemactions"
-SlashCmdList.ITEMACTIONS = function()
+SlashCmdList.ITEMACTIONS = function(msg)
+	if msg == "debug" then
+		debugOn = not debugOn
+		print("|cffffd200ItemActions|r debug", debugOn and "on" or "off")
+		if debugOn then
+			local version, build, _, toc = GetBuildInfo()
+			Dbg("client", version, build, "interface", toc)
+			Dbg("APIs: GetSpellInfo", GetSpellInfo ~= nil, "C_Spell", C_Spell ~= nil,
+				"C_Container", C_Container ~= nil, "GetMouseFoci", GetMouseFoci ~= nil)
+		end
+		return
+	end
 	print("|cffffd200ItemActions|r: hover a bag item and press your ItemActions key (Key Bindings > AddOns),"
 		.. " or Alt + right-click it.")
 end
