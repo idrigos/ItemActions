@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local NOT_PUBLISHED = "Not published yet"
 local TEXTURES = "Interface\\AddOns\\" .. ADDON .. "\\Textures\\"
 local LINKS = {
-	{ name = "GitHub", icon = TEXTURES .. "LinkGitHub", url = "https://github.com/dobergit/ItemActions" },
+	{ name = "GitHub", icon = TEXTURES .. "LinkGitHub", url = "https://github.com/idrigos/ItemActions" },
 	{ name = "CurseForge", icon = TEXTURES .. "LinkCurseForge", url = nil },
 	{ name = "Wago", icon = TEXTURES .. "LinkWago", url = nil },
 }
@@ -22,13 +22,19 @@ local function CreateCopyBox(url, label)
 	box:SetSize(360, 20)
 	box:SetPoint("LEFT", label, "RIGHT", 12, 0)
 	box:SetAutoFocus(false)
-	local function Fill()
-		box:SetText(url)
-		box:SetCursorPosition(0)
+	local function FillOnceLaidOut(self)
+		if not self:GetLeft() then return end
+		self:SetScript("OnUpdate", nil)
+		self:SetText("")
+		self:SetText(url)
+		self:SetCursorPosition(0)
 	end
-	box:SetScript("OnShow", function() C_Timer.After(0, Fill) end)
-	box:SetScript("OnTextChanged", function(self) KeepShowing(self, url) end)
+	box:SetScript("OnShow", function(self) self:SetScript("OnUpdate", FillOnceLaidOut) end)
+	box:SetScript("OnTextChanged", function(self, userInput)
+		if userInput then KeepShowing(self, url) end
+	end)
 	box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+	box:SetScript("OnEditFocusLost", function(self) self:SetCursorPosition(0) end)
 	box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 end

@@ -66,6 +66,7 @@ An action is a table with:
 | `macro` | one of these three | `function(item) → macrotext`, run as a secure macro. |
 | `run` | one of these three | `function(item)`, plain Lua run on click. Can't cast spells or use items. |
 | `label` | unless `spell` | Text in the menu and the icon tooltip, or `function(item) → text` to vary it per item. Spell actions default to the spell's name. |
+| `title` | if `label` is a function | Fixed name shown in the *Action order* settings list, which has no item to pass to a label function. Optional otherwise; defaults to the label or the spell's name. |
 | `icon` | no | Texture path or file ID, or `function(item) → texture`. Spell actions default to the spell's icon. |
 | `emptySlots` | no | `true` to also be offered on empty bag slots; `matches` then gets an `item` with `isEmpty = true` and only `bag`, `slot`, `count = 0` and `sellPrice = 0` set. Other actions never see empty slots. |
 | `rank` | yes | Number, fractions allowed; lower comes first: leftmost in the icon row, next to the item in the list. Equal ranks keep registration order. Built-ins use 10–50 and integrations 60–92; pick a value between two actions to place yours between them. |

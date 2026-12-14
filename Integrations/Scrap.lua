@@ -15,6 +15,7 @@ end
 ItemActions.RegisterAction({
 	id = "ItemActions:Scrap",
 	rank = 60,
+	title = "Mark as junk",
 	label = function(item) return IsMarkedJunk(item) and "Unmark junk" or "Mark as junk" end,
 	icon = "Interface\\Icons\\INV_Misc_Coin_01",
 	matches = function(item) return IsMarkedJunk(item) or IsSafeToMark(item) end,

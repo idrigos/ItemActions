@@ -48,6 +48,12 @@ local function Validate(action)
 	if action.label ~= nil and not IsOneOf(action.label, "string", "function") then
 		Refuse(("action %q: label must be a string or a function(item)."):format(action.id))
 	end
+	if type(action.label) == "function" and type(action.title) ~= "string" then
+		Refuse(("action %q has a label function, so it needs a title string for the settings list."):format(action.id))
+	end
+	if action.title ~= nil and type(action.title) ~= "string" then
+		Refuse(("action %q: title must be a string."):format(action.id))
+	end
 	if action.icon ~= nil and not IsOneOf(action.icon, "number", "string", "function") then
 		Refuse(("action %q: icon must be a texture path, a file ID or a function(item)."):format(action.id))
 	end
@@ -65,6 +71,7 @@ local function Copy(action, kind)
 		id = action.id,
 		kind = kind,
 		label = action.label,
+		title = action.title,
 		icon = action.icon,
 		rank = action.rank,
 		emptySlots = action.emptySlots == true,

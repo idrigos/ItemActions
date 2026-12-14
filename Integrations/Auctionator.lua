@@ -45,6 +45,7 @@ ItemActions.RegisterAction({
 ItemActions.RegisterAction({
 	id = "ItemActions:AuctionatorShoppingList",
 	rank = 71,
+	title = "Add to shopping list",
 	label = function(item)
 		return IsOnShoppingList(item) and "Remove from shopping list" or "Add to shopping list"
 	end,

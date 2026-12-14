@@ -17,9 +17,9 @@ local showRanks = false
 local lastMovedID
 
 local function DisplayName(action)
+	if action.title then return action.title end
 	if type(action.label) == "string" then return action.label end
-	if action.kind == "spell" then return C_Spell.GetSpellName(action.spell) or action.id end
-	return (action.id:gsub("^[^:]+:", ""))
+	return C_Spell.GetSpellName(action.spell) or action.id
 end
 
 local function DisplayIcon(action)
