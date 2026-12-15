@@ -14,6 +14,7 @@ Settings.lua
 Item.lua
 Registry.lua
 Ranks.lua
+Hiding.lua
 Builtins.lua
 Integrations\Scrap.lua
 Integrations\Auctionator.lua

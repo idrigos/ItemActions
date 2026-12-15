@@ -68,6 +68,25 @@ local function CreateRankBox(row)
 	return box
 end
 
+local function ShowToggleTooltip(toggle)
+	GameTooltip:SetOwner(toggle, "ANCHOR_RIGHT")
+	GameTooltip:SetText("Show in the menu")
+	GameTooltip:AddLine("Untick to hide this action. It stays in this list so you can bring it back.", 1, 1, 1, true)
+	GameTooltip:Show()
+end
+
+local function CreateShowToggle(row)
+	local toggle = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
+	toggle:SetSize(24, 24)
+	toggle:SetScript("OnClick", function(self)
+		ns.SetHidden(row.action, not self:GetChecked())
+		Refresh()
+	end)
+	toggle:SetScript("OnEnter", ShowToggleTooltip)
+	toggle:SetScript("OnLeave", GameTooltip_Hide)
+	return toggle
+end
+
 local function CreateRowShade(row, layer, r, g, b, alpha)
 	local shade = row:CreateTexture(nil, layer)
 	shade:SetAllPoints()
@@ -90,8 +109,11 @@ local function CreateRow(index)
 	row:SetScript("OnEnter", function() row.hover:Show() end)
 	row:SetScript("OnLeave", function() row.hover:Hide() end)
 
+	row.shown = CreateShowToggle(row)
+	row.shown:SetPoint("LEFT", 0, 0)
+
 	row.up = CreateArrow(row, MOVE_UP, "Interface\\Buttons\\Arrow-Up")
-	row.up:SetPoint("LEFT", 4, 0)
+	row.up:SetPoint("LEFT", row.shown, "RIGHT", 2, 0)
 	row.down = CreateArrow(row, MOVE_DOWN, "Interface\\Buttons\\Arrow-Down")
 	row.down:SetPoint("LEFT", row.up, "RIGHT", 2, 0)
 
@@ -121,8 +143,12 @@ end
 
 local function FillRow(row, action, index, count)
 	row.action = action
+	local hidden = ns.IsHidden(action)
+	row.shown:SetChecked(not hidden)
 	row.icon:SetTexture(DisplayIcon(action))
+	row.icon:SetDesaturated(hidden)
 	row.name:SetText(DisplayName(action))
+	row.name:SetFontObject(hidden and "GameFontDisable" or "GameFontHighlight")
 	row.up:SetEnabled(index > 1)
 	row.down:SetEnabled(index < count)
 	row.rank:SetShown(showRanks)
@@ -153,6 +179,7 @@ hint:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
 hint:SetPoint("RIGHT", -16, 0)
 hint:SetJustifyH("LEFT")
 hint:SetText("The top action sits next to the item in the list, or leftmost in the icon row. "
+	.. "Untick an action to hide it from the menu. "
 	.. "Show ranks to edit the numbers directly; addons place their actions by rank.")
 
 local ranksToggle = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")

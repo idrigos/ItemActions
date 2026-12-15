@@ -3,7 +3,8 @@ local _, ns = ...
 local ROW = { width = 150, height = 22, gap = 1 }
 local ICON = { size = 32, gap = 2 }
 local UNKNOWN_ICON = 134400
-local UNUSABLE_TINT = { icon = { r = 1, g = 0.1, b = 0.1 }, label = RED_FONT_COLOR }
+local USABLE_LOOK = { iconColor = WHITE_FONT_COLOR, labelColor = HIGHLIGHT_FONT_COLOR, desaturated = false }
+local UNUSABLE_LOOK = { iconColor = { r = 1, g = 0.1, b = 0.1 }, labelColor = RED_FONT_COLOR, desaturated = false }
 local SECURE_ATTRIBUTES = { "type", "spell", "target-bag", "target-slot", "macrotext" }
 
 local menu = CreateFrame("Frame", "ItemActionsMenu", UIParent)
@@ -157,15 +158,14 @@ local function ArmSecureAction(entry, action, item)
 	end
 end
 
-local function ShowUsability(entry, usable)
-	local icon, label = UNUSABLE_TINT.icon, UNUSABLE_TINT.label
-	if usable then
-		entry.slot.icon:SetVertexColor(1, 1, 1)
-		entry.label:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
-	else
-		entry.slot.icon:SetVertexColor(icon.r, icon.g, icon.b)
-		entry.label:SetTextColor(label:GetRGB())
-	end
+local function ApplyLook(entry, base, style)
+	local iconColor = style.iconColor or base.iconColor
+	local labelColor = style.labelColor or base.labelColor
+	local desaturated = style.desaturated
+	if desaturated == nil then desaturated = base.desaturated end
+	entry.slot.icon:SetVertexColor(iconColor.r, iconColor.g, iconColor.b)
+	entry.slot.icon:SetDesaturated(desaturated)
+	entry.label:SetTextColor(labelColor.r, labelColor.g, labelColor.b)
 end
 
 local function FillEntry(entry, action, item)
@@ -174,7 +174,7 @@ local function FillEntry(entry, action, item)
 	entry.action, entry.item, entry.labelText = action, item, label
 	entry.label:SetText(label)
 	entry.slot.icon:SetTexture(icon)
-	ShowUsability(entry, ns.IsUsable(action, item))
+	ApplyLook(entry, ns.IsUsable(action, item) and USABLE_LOOK or UNUSABLE_LOOK, ns.StyleOf(action, item))
 end
 
 local function SizeMenuTo(count)
@@ -213,7 +213,7 @@ local function FittingActions(item)
 	ns.Debug("item:", item.itemID, item.name, "quality", item.quality, "class", item.classID, item.subclassID,
 		"count", item.count)
 	local fitting = {}
-	for _, verdict in ipairs(ns.JudgeActions(ns.ActionsInRankOrder(), item, IsPlayerSpell)) do
+	for _, verdict in ipairs(ns.JudgeActions(ns.ShownActionsInRankOrder(), item, IsPlayerSpell)) do
 		ns.Debug("  ", verdict.action.id, "known:", verdict.known, "fits:", verdict.fits)
 		if verdict.fits then fitting[#fitting + 1] = verdict.action end
 	end

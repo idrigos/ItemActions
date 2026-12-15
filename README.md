@@ -31,7 +31,7 @@ Escape closes just the menu, leaving your bags open. Clicking elsewhere or enter
 
 - **Icons only**: show just the action icons in a horizontal row above the item; hover an icon for its name.
 
-*Options → AddOns → ItemActions → Action order* lists every registered action. Move one with its up and down arrows; the top action sits next to the item in the list, or leftmost in the icon row. Tick **Show ranks** to see and type each action's rank, its id, and its default when you've changed it. **Reset order** goes back to every addon's own ranks. Your changes are saved per action id, so an action you haven't touched keeps the rank its addon gave it.
+*Options → AddOns → ItemActions → Action order* lists every registered action. Untick an action's checkbox to hide it from the menu; it stays in the list, greyed out, so you can tick it back. Move one with its up and down arrows; the top action sits next to the item in the list, or leftmost in the icon row. Tick **Show ranks** to see and type each action's rank, its id, and its default when you've changed it. **Reset order** goes back to every addon's own ranks; it doesn't change which actions are hidden. Your changes are saved per action id, so an action you haven't touched keeps the rank its addon gave it.
 
 With [Masque](https://github.com/SFX-WoW/Masque) installed, the action icons follow your Masque skin; pick it under Masque's *ItemActions* group (`/msq`). ItemActions only talks to Masque through LibStub and never bundles it.
 
@@ -71,6 +71,7 @@ An action is a table with:
 | `title` | if `label` is a function | Fixed name shown in the *Action order* settings list, which has no item to pass to a label function. Optional otherwise; defaults to the label or the spell's name. |
 | `icon` | no | Texture path or file ID, or `function(item) → texture`. Spell actions default to the spell's icon. |
 | `usable` | no | `function(item) → boolean`. Return `false` to show the action tinted red, the way the game marks things you can't use yet (e.g. a skill too low); it stays clickable. |
+| `style` | no | `function(item) → { iconColor, labelColor, desaturated }`, each optional. Colours are `{ r, g, b }` tables or color objects such as `RED_FONT_COLOR`. Applied after `usable`, so it can restyle an action freely. |
 | `emptySlots` | no | `true` to also be offered on empty bag slots; `matches` then gets an `item` with `isEmpty = true` and only `bag`, `slot`, `count = 0` and `sellPrice = 0` set. Other actions never see empty slots. |
 | `rank` | yes | Number, fractions allowed; lower comes first: leftmost in the icon row, next to the item in the list. Equal ranks keep registration order. Built-ins use 10–50 and integrations 60–92; pick a value between two actions to place yours between them. |
 
@@ -107,6 +108,7 @@ These only call the other addon's public functions and never include its code.
 | `Item.lua` | reading a bag slot into an item value |
 | `Registry.lua` | the public `ItemActions` API: registering and judging actions |
 | `Ranks.lua` | each action's rank, your saved changes to it, and the resulting order |
+| `Hiding.lua` | which actions you've hidden from the menu |
 | `OrderPanel.lua` | the *Action order* settings page |
 | `AboutPanel.lua` | the *About* settings page: version and links |
 | `Textures/` | the About page's link icons, from Spoken (MIT); see [THIRD_PARTY.md](THIRD_PARTY.md) |
@@ -133,6 +135,7 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] About page: version and notes show, the GitHub box selects for copying and can't be edited, CurseForge and Wago say *Not published yet*
 - [ ] An item whose tooltip has a red *Requires …* line (a scroll above your Comprehension, a lockbox above your Lockpicking) shows its action tinted red, in both layouts
 - [ ] `/itemactions` opens the ItemActions settings; `/itemactions help` prints usage; `/itemactions debug` still toggles debug
+- [ ] Unticking an action on the Action order page hides it from the menu and greys it in the list; ticking brings it back; it survives `/reload`
 - [ ] Icons and rows follow rank order: lowest rank leftmost in the icon row, next to the item in the list
 - [x] Masque skins the icons in both layouts, and a skin change applies on the next open
 - [x] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged

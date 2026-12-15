@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 
-local DEFAULTS = { iconsOnly = false, ranks = {} }
+local DEFAULTS = { iconsOnly = false, ranks = {}, hidden = {} }
 
 ns.db = CopyTable(DEFAULTS)
 

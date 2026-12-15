@@ -60,6 +60,9 @@ local function Validate(action)
 	if action.usable ~= nil and type(action.usable) ~= "function" then
 		Refuse(("action %q: usable must be a function(item)."):format(action.id))
 	end
+	if action.style ~= nil and type(action.style) ~= "function" then
+		Refuse(("action %q: style must be a function(item)."):format(action.id))
+	end
 	if action.emptySlots ~= nil and type(action.emptySlots) ~= "boolean" then
 		Refuse(("action %q: emptySlots must be true or false."):format(action.id))
 	end
@@ -81,6 +84,7 @@ local function Copy(action, kind)
 		sequence = registrations,
 		matches = action.matches,
 		usable = action.usable,
+		style = action.style,
 		spell = action.spell,
 		macro = action.macro,
 		run = action.run,
@@ -123,6 +127,14 @@ function ns.IsUsable(action, item)
 	if not action.usable then return true end
 	local ok, usable = xpcall(action.usable, geterrorhandler(), item)
 	return not ok or usable ~= false
+end
+
+local NO_STYLE = {}
+
+function ns.StyleOf(action, item)
+	if not action.style then return NO_STYLE end
+	local ok, style = xpcall(action.style, geterrorhandler(), item)
+	return ok and type(style) == "table" and style or NO_STYLE
 end
 
 function ns.RegisteredActions()
