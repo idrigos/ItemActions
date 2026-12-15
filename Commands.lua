@@ -9,13 +9,25 @@ end
 
 local function PrintUsage()
 	ns.Print("hover a bag item and press your " .. ADDON .. " key (Key Bindings > AddOns), or Alt + right-click it.")
+	ns.Print("/itemactions opens the settings, /itemactions debug toggles debug output.")
 end
+
+local function OpenSettings()
+	if InCombatLockdown() then
+		ns.Warn("settings can't open in combat.")
+		return
+	end
+	Settings.OpenToCategory(ns.settingsCategory:GetID())
+end
+
+local COMMANDS = {
+	[""] = OpenSettings,
+	debug = ToggleDebug,
+	help = PrintUsage,
+}
 
 SLASH_ITEMACTIONS1 = "/itemactions"
 SlashCmdList.ITEMACTIONS = function(message)
-	if message == "debug" then
-		ToggleDebug()
-	else
-		PrintUsage()
-	end
+	local command = COMMANDS[strtrim(message):lower()] or PrintUsage
+	command()
 end

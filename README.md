@@ -37,7 +37,7 @@ With [Masque](https://github.com/SFX-WoW/Masque) installed, the action icons fol
 
 *Options → AddOns → ItemActions → About* shows the version and links to the project (GitHub and Wago now; CurseForge once it's published there), each in a box you can click and copy with Ctrl+C.
 
-`/itemactions debug` toggles debug output: each open attempt prints where it stopped.
+`/itemactions` opens these settings; `/itemactions help` prints how to use the addon. `/itemactions debug` toggles debug output: each open attempt prints where it stopped.
 
 ## Adding your own actions
 
@@ -132,6 +132,7 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] Action order page: arrows move actions, Show ranks reveals ranks and ids, typed ranks apply, Reset order restores defaults, and the menu follows the new order
 - [ ] About page: version and notes show, the GitHub box selects for copying and can't be edited, CurseForge and Wago say *Not published yet*
 - [ ] An item whose tooltip has a red *Requires …* line (a scroll above your Comprehension, a lockbox above your Lockpicking) shows its action tinted red, in both layouts
+- [ ] `/itemactions` opens the ItemActions settings; `/itemactions help` prints usage; `/itemactions debug` still toggles debug
 - [ ] Icons and rows follow rank order: lowest rank leftmost in the icon row, next to the item in the list
 - [x] Masque skins the icons in both layouts, and a skin change applies on the next open
 - [x] With Scrap: *Mark as junk* marks the item, reopening shows *Unmark junk*; without Scrap the menu is unchanged
