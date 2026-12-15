@@ -4,7 +4,7 @@ local NOT_PUBLISHED = "Not published yet"
 local TEXTURES = "Interface\\AddOns\\" .. ADDON .. "\\Textures\\"
 local LINKS = {
 	{ name = "GitHub", icon = TEXTURES .. "LinkGitHub", url = "https://github.com/idrigos/ItemActions" },
-	{ name = "CurseForge", icon = TEXTURES .. "LinkCurseForge", url = nil },
+	{ name = "CurseForge", icon = TEXTURES .. "LinkCurseForge", url = "https://www.curseforge.com/wow/addons/itemactions" },
 	{ name = "Wago", icon = TEXTURES .. "LinkWago", url = "https://addons.wago.io/addons/itemactions" },
 }
 
