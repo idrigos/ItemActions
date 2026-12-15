@@ -62,9 +62,16 @@ local function CreateLinkRow(link, anchor)
 	return icon
 end
 
+local function DisplayVersion(version)
+	if not version or version:find("^@") then
+		return "dev"
+	end
+	return version
+end
+
 local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 title:SetPoint("TOPLEFT", 16, -16)
-title:SetText(ADDON .. " " .. (C_AddOns.GetAddOnMetadata(ADDON, "Version") or ""))
+title:SetText(ADDON .. " " .. DisplayVersion(C_AddOns.GetAddOnMetadata(ADDON, "Version")))
 
 local notes = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 notes:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)

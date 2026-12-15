@@ -2,9 +2,10 @@
 ## Title: ItemActions
 ## Notes: A small menu of actions above a bag item: Disenchant, Comprehend Scroll, Pick Lock, Prospecting, Milling, and any action other addons register.
 ## Author: idrigos
-## Version: 0.1.0
+## Version: @project-version@
 ## X-Website: https://github.com/idrigos/ItemActions
 ## X-License: MIT
+## X-Wago-ID: b6XyX0Kp
 ## SavedVariables: ItemActionsDB
 ## OptionalDeps: Masque, Scrap, Auctionator, Pawn, RCLootCouncil, Gargul, AllTheThings
 
