@@ -143,6 +143,25 @@ Copy this folder (the `.toc`, the `.lua` files and `Bindings.xml`) to `World of 
 - [ ] AllTheThings: *Show in AllTheThings* opens ATT's window for the item
 - [ ] With EllesmereUI's Quick Actions icon on, its own Alt-click cast catches Alt + right-click on disenchantable and lockable items; the keybind still works
 
+## Releasing
+
+Pushing a tag that starts with `v` runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which packages the addon with the [BigWigs packager](https://github.com/BigWigsMods/packager) and uploads it to CurseForge, Wago and GitHub Releases. The tag becomes the version in the `.toc` and on the About page; an unpackaged copy shows `dev`. A tag containing `beta` or `alpha` uploads as that release type; anything else is a full release.
+
+Add these repository secrets once, under *Settings → Secrets and variables → Actions*:
+
+| Secret | Where to get it |
+|---|---|
+| `CF_API_TOKEN` | [CurseForge API tokens](https://authors.curseforge.com/#/settings/api-tokens) |
+| `WAGO_API_TOKEN` | [Wago API keys](https://addons.wago.io/account/apikeys) |
+
+GitHub Releases use the workflow's own `GITHUB_TOKEN`; nothing to add. The CurseForge upload needs `## X-Curse-Project-ID` in the `.toc`; without it the packager skips CurseForge.
+
+To cut a release:
+
+```sh
+git tag v0.1.0-beta1 && git push --tags
+```
+
 ## Licence
 
 MIT; see [LICENSE](LICENSE). The link icons are third-party; see [THIRD_PARTY.md](THIRD_PARTY.md).
