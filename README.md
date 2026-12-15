@@ -6,6 +6,41 @@ Hover a bag item, press a key, and a small menu of every action that fits it ope
 
 For **WoW: Forever**. Download from [CurseForge](https://www.curseforge.com/wow/addons/itemactions), [Wago](https://addons.wago.io/addons/itemactions) or [GitHub Releases](https://github.com/idrigos/ItemActions/releases).
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/02-list-menu.png" alt="The ItemActions menu above a green item, listing Show in AllTheThings, Compare in Pawn, Add to shopping list, Mark as junk and Disenchant" width="500"><br>
+  <em>Every action that fits the item, right above it.</em>
+</p>
+
+<table>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/03-icons-only.png" alt="The same actions as a row of icons above the item" width="400"><br>
+      <em>Prefer icons? One toggle.</em>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/04-comprehend-scroll.png" alt="Comprehend Scroll offered on an undeciphered Forever scroll" width="400"><br>
+      <em>Comprehend Forever scrolls in one click.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/07-mark-as-junk.png" alt="Mark as junk offered on a grey item" width="350"><br>
+      <em>Works with Scrap: mark junk without leaving your bags.</em>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/08-bagnon.png" alt="The menu open over Bagnon's bag window" width="400"><br>
+      <em>Works with Blizzard's bags, Bagnon and most bag addons.</em>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/09-action-order.png" alt="The Action order settings page with show checkboxes, arrows and ranks" width="700"><br>
+  <em>Put actions in your order, hide the ones you don't use, or type exact ranks.</em>
+</p>
+
 ## What's in the menu
 
 Built in, shown only when your character knows the spell:
