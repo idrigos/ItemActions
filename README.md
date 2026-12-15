@@ -111,7 +111,8 @@ These only call the other addon's public functions and never include its code.
 | `Hiding.lua` | which actions you've hidden from the menu |
 | `OrderPanel.lua` | the *Action order* settings page |
 | `AboutPanel.lua` | the *About* settings page: version and links |
-| `Textures/` | the About page's link icons, from Spoken (MIT); see [THIRD_PARTY.md](THIRD_PARTY.md) |
+| `Textures/` | the addon icon (`Icon.tga`) and the About page's link icons, from Spoken (MIT); see [THIRD_PARTY.md](THIRD_PARTY.md) |
+| `logo/` | logo sources: SVGs, the 512 px PNG used on CurseForge and Wago, and the reusable idrigos frame; not packaged |
 | `Builtins.lua` | the built-in spell actions, registered through the API |
 | `Integrations/*.lua` | one file per supported addon; each does nothing unless that addon is installed |
 | `Masque.lua` | optional Masque skinning of the action icons |
