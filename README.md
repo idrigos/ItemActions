@@ -25,13 +25,22 @@ For **WoW: Forever**. Download from [CurseForge](https://www.curseforge.com/wow/
     </td>
   </tr>
   <tr>
-    <td align="center" valign="top">
+    <td align="center" valign="top" colspan="2">
       <img src="docs/screenshots/07-mark-as-junk.png" alt="Mark as junk offered on a grey item" width="350"><br>
       <em>Works with Scrap: mark junk without leaving your bags.</em>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top">
-      <img src="docs/screenshots/08-bagnon.png" alt="The menu open over Bagnon's bag window" width="400"><br>
-      <em>Works with Blizzard's bags, Bagnon and most bag addons.</em>
+      <img src="docs/screenshots/08-bagnon.png" alt="The menu open over Bagnon's bag window" width="400">
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/screenshots/08-ellesmereui.png" alt="The icon row with the Disenchant tooltip inside EllesmereUI's bag window" width="400">
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <em>Works with Blizzard's bags, Bagnon, EllesmereUI and most bag addons.</em>
     </td>
   </tr>
 </table>
