@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: ItemActions: Link in chat
 ## Notes: Example ItemActions extension: adds a "Link in chat" action to every bag item.
-## Author: Cal
+## Author: idrigos
 ## Version: 0.1.0
 ## OptionalDeps: ItemActions
 
