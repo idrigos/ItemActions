@@ -190,35 +190,6 @@ Every function gets the same read-only `item` table:
 | `logo/` | logo sources; not packaged |
 | `examples/` | the example integration addon; not packaged |
 
-## Developing
-
-The repository folder can be linked straight into `Interface\AddOns\ItemActions` (a directory junction on Windows), so a `/reload` picks up every change. An unpackaged copy shows its version as `dev` on the About page.
-
-### Releasing
-
-Pushing a tag that starts with `v` runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which packages the addon with the [BigWigs packager](https://github.com/BigWigsMods/packager) and uploads it to CurseForge, Wago and GitHub Releases. The tag becomes the version; a tag containing `beta` or `alpha` uploads as that release type.
-
-It needs two repository secrets, under *Settings → Secrets and variables → Actions*:
-
-| Secret | Where to get it |
-|---|---|
-| `CF_API_TOKEN` | [CurseForge API tokens](https://authors.curseforge.com/#/settings/api-tokens) |
-| `WAGO_API_TOKEN` | [Wago API keys](https://addons.wago.io/account/apikeys) |
-
-The project IDs come from `## X-Curse-Project-ID` and `## X-Wago-ID` in the `.toc`.
-
-```sh
-git tag v0.1.0-beta1 && git push --tags
-```
-
-### Still to verify in game
-
-- [ ] `ActionButtonUseKeyDown` on and off: one cast per click, and the menu closes after it
-- [ ] RCLootCouncil: *Add to loot council* only as master looter, adding the item to the session
-- [ ] Gargul: *Roll off* and *Award* open Gargul's windows while grouped
-- [x] EllesmereUI: the menu opens from its bags
-- [ ] EllesmereUI with its Quick Actions icon on: its own Alt-click cast may take Alt + right-click on disenchantable and lockable items; the keybind should still work
-
 ## Licence
 
 MIT; see [LICENSE](LICENSE). The link icons are third-party; see [THIRD_PARTY.md](THIRD_PARTY.md).
