@@ -159,7 +159,7 @@ Add these repository secrets once, under *Settings → Secrets and variables →
 | `CF_API_TOKEN` | [CurseForge API tokens](https://authors.curseforge.com/#/settings/api-tokens) |
 | `WAGO_API_TOKEN` | [Wago API keys](https://addons.wago.io/account/apikeys) |
 
-GitHub Releases use the workflow's own `GITHUB_TOKEN`; nothing to add. The CurseForge upload needs `## X-Curse-Project-ID` in the `.toc`; without it the packager skips CurseForge.
+GitHub Releases use the workflow's own `GITHUB_TOKEN`; nothing to add. The project IDs come from `## X-Curse-Project-ID` and `## X-Wago-ID` in the `.toc`.
 
 To cut a release:
 
