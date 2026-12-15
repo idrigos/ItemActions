@@ -71,7 +71,7 @@ ItemActions only calls these addons' public functions and never includes their c
 
 Click an action to do it. Pressing the key or Alt + right-clicking the item again closes the menu, and so does Escape, without closing your bags. It also closes when you click elsewhere or enter combat, and it can't open in combat.
 
-It works with Blizzard's bags, Bagnon and most bag addons.
+It works with Blizzard's bags, Bagnon, EllesmereUI's bags and most bag addons.
 
 ## Settings
 
@@ -207,7 +207,8 @@ git tag v0.1.0-beta1 && git push --tags
 - [ ] `ActionButtonUseKeyDown` on and off: one cast per click, and the menu closes after it
 - [ ] RCLootCouncil: *Add to loot council* only as master looter, adding the item to the session
 - [ ] Gargul: *Roll off* and *Award* open Gargul's windows while grouped
-- [ ] EllesmereUI: the menu opens from its bags; with its Quick Actions icon on, its own Alt-click cast takes Alt + right-click on disenchantable and lockable items, and the keybind still works
+- [x] EllesmereUI: the menu opens from its bags
+- [ ] EllesmereUI with its Quick Actions icon on: its own Alt-click cast may take Alt + right-click on disenchantable and lockable items; the keybind should still work
 
 ## Licence
 
